@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-parser=argparse.ArgumentParser(); parser.add_argument('--root',default='.abl/acceptance'); parser.add_argument('--cli',default='abl'); parser.add_argument('--browser',action='store_true')
+parser=argparse.ArgumentParser(); parser.add_argument('--root',default='.abl/acceptance'); parser.add_argument('--cli',default='abl'); parser.add_argument('--browser',action='store_true'); parser.add_argument('--runtime',default='auto',choices=['auto','podman','docker'])
 a=parser.parse_args(); root=Path(a.root).resolve(); root.mkdir(parents=True,exist_ok=True)
 cli=a.cli; evidence={}; commands=[]
 os.environ['ABL_ISOLATION_SECRET']='host-only-test-marker'
@@ -33,6 +33,7 @@ def passed(bl,detail):
     evidence[bl]={'status':'PASS','detail':detail}; save(); print(bl,detail,flush=True)
 
 def config(name,**data):
+    data.setdefault('runtime',a.runtime)
     p=root/(name+'.json'); p.write_text(json.dumps(data)); return str(p)
 
 def rows(rid=None):
@@ -57,7 +58,7 @@ def active(name,**data):
     p.terminate(); raise AssertionError('run did not start')
 
 try:
-    command(['doctor']); command(['init','--root',str(root)])
+    command(['doctor','--runtime',a.runtime]); command(['init','--root',str(root)])
     assert (root/'config.yaml').is_file()
     passed('BL-01','Installed CLI doctor and workspace initialization succeed; clean wheel installation recorded separately.')
     v=json.loads(command(['validate']).stdout); total=v['tasks']
@@ -130,7 +131,7 @@ try:
     command(['report',str(root/'report.html'),'--root',str(root)]); assert 'Agent Benchmark Lab' in (root/'report.html').read_text()
     passed('BL-18',f'Complete {total}-task clean suite passed; comparison and report generated.')
     for i in range(19,23): evidence[f'BL-{i}']={'status':'BLOCKED_EXTERNAL','detail':'Live model integration unverified. No authorized OpenRouter credential available.'}
-    engine=json.loads(command(['doctor']).stdout)['runtime']
+    engine=json.loads(command(['doctor','--runtime',a.runtime]).stdout)['runtime']
     containers=subprocess.check_output([engine,'ps','-a','--format','{{.Names}}'],text=True)
     volumes=subprocess.check_output([engine,'volume','ls','--format','{{.Name}}'],text=True)
     assert all(t['environment_id'] not in containers and t['environment_id'] not in volumes for t in rows())
