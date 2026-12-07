@@ -1,0 +1,6 @@
+docker client 29.10.1 server 29.5.2
+["name=apparmor","name=seccomp,profile=builtin","name=userns","name=cgroupns"]
+colima version 0.10.3
+podman 6.2.1 6.2.1
+docker image sha256:f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c
+podman image f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c

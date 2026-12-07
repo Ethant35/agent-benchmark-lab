@@ -1,0 +1,20 @@
+{
+  "author": "Ethan",
+  "kind": "real container workspace limit",
+  "probe": {
+    "quota_probe": true,
+    "bytes": 134217728,
+    "inodes": 16384,
+    "enospc": true
+  },
+  "status": "PASS",
+  "cleanup_errors": [],
+  "artifact": {
+    "status": "complete",
+    "bytes_written": 3584,
+    "limit_bytes": 64000000,
+    "source": "host-observed container tar stream",
+    "bytes_observed": 3584,
+    "sha256": "830faeac510b6c1d44520ac26989ac7445e6d67785e2f64155c5b9c7b56e376e"
+  }
+}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Qualify Docker with user-namespace remapping (Colima). Fix a Docker-only
+  workspace mode that blocked creating files. The runtime check refuses Docker
+  engines without remapping; `abl check` gives Docker recovery steps. Add
+  `abl run --runtime` and `--runtime` for the real-container test scripts.
 - Add versioned task sets. `abl-core-3` (default, 40 tasks) adds 28 calibrated
   tasks to the twelve v1.3.0 tasks, which stay frozen as `abl-core-2`. Manifests
   record the set; matched and batch comparisons never pool across sets or with

@@ -25,7 +25,8 @@ volume is created with mode 0777; trusted setup changes only extracted child mod
 The volume belongs to one trial and is removed during cleanup.
 
 Failure to initialize the bounded volume fails the trial. There is no unbounded
-disk fallback. Docker support for this path still needs real qualification.
+disk fallback. Docker qualification (2026-12-07, docs/DOCKER.md) found that Docker
+copies a 755 mount-point mode onto the empty volume; setup now restores 0777.
 
 ## Initial Semgrep scan
 

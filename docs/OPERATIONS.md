@@ -4,8 +4,9 @@ Author: Ethan
 ## Support boundary
 
 The current qualification target is macOS Apple Silicon, Python 3.12 and a dedicated
-rootless Podman VM. Tests used Python 3.12.14 and Podman 6.1.4. Docker and other
-OpenAI-compatible endpoints are implemented but not qualified. Windows is unsupported.
+rootless Podman VM, or Docker Engine with user-namespace remapping (docs/DOCKER.md).
+Tests used Python 3.12.14, Podman 6.1.4 and later 6.2.1, and Docker Engine 29.5.2 in
+Colima. Other OpenAI-compatible endpoints are implemented but not qualified. Windows is unsupported.
 Version 1.1.0 passed real streaming/nonstreaming integration on a separately versioned
 120-second test contract. Three 30-second benchmark timeouts remain failures. Historical
 v1.0.1 live results are separate evidence.
