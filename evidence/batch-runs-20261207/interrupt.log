@@ -1,0 +1,23 @@
+Batch plan (dry run) · no setup, requests or charges happen during this preview
+Results folder: SCRATCH/batch2
+Tasks: 3 · 1 repeat(s) · 2 member(s) · 6 scheduled trial(s)
+Order: round-robin: each slot runs for every member before the next slot
+  ref-a: reference control · no provider requests · $0
+  ref-b: reference control · no provider requests · $0
+Reference controls only · no provider requests · $0 API cost. These are not model scores.
+Plan SHA256: 547c0b3d4a524919d40cb8536adf734f128e1ff0225f8e66bfd2de095bca6be0
+Python 3.12.14 · darwin · arm64
+Container engine ready: podman
+Task image ready. Candidate tasks run without network or host credentials.
+Batch bee9aacb4eba4f988513863e2475e156
+Cancel safely: Ctrl+C, or abl batch cancel bee9aacb4eba4f988513863e2475e156 --root SCRATCH/batch2
+[0.3s] ref-a · bugfix-rounding: preparing isolated workspace
+[1.0s] Tool step completed
+[5.4s] Independent verifier completed
+[6.1s] ref-a · bugfix-rounding: PASS
+[6.2s] ref-b · bugfix-rounding: preparing isolated workspace
+[7.8s] Independent verifier completed
+[8.5s] ref-b · bugfix-rounding: FAIL
+[8.5s] ref-a · feature-slugify: preparing isolated workspace
+Batch interrupted. Cleanup was attempted; saved evidence is retained.
+Resume: abl batch start --root SCRATCH/batch2 --resume bee9aacb4eba4f988513863e2475e156

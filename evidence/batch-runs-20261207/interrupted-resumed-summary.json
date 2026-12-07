@@ -1,0 +1,339 @@
+{
+  "id": "bee9aacb4eba4f988513863e2475e156",
+  "status": "COMPLETED",
+  "created_at": "2026-12-07T07:24:30.102009+00:00",
+  "spend_cap_usd": 0.0,
+  "paid": false,
+  "spend_bound_usd": 0.0,
+  "notes": {
+    "held_slots": 0,
+    "stopped_members": {}
+  },
+  "tasks": [
+    "bugfix-rounding",
+    "feature-slugify",
+    "extraction-contacts"
+  ],
+  "members": [
+    {
+      "member": 0,
+      "label": "ref-a",
+      "run_id": "a56641306999450c843c4e5c00cf95fe",
+      "run_status": "COMPLETED",
+      "runner": "reference",
+      "provider": "none",
+      "model": "deterministic-reference",
+      "config_hash": "27a9844b1113cb9521ed84c826f8335577e9a53fe77e95793ee31ebdfc8ff780",
+      "scheduled_slots": 3,
+      "slot_states": {
+        "passed": 3
+      },
+      "attempts": 4,
+      "passes": 3,
+      "cells": {
+        "bugfix-rounding": {
+          "slots": 1,
+          "slot_states": {
+            "passed": 1
+          },
+          "attempts": 1,
+          "passes": 1,
+          "outcomes": {
+            "passed": 1
+          },
+          "verified_attempts": 1,
+          "verified_passes": 1,
+          "verified_cost_usd": 0,
+          "verified_cost_sources": {
+            "no_provider_requests": 1
+          },
+          "unverified_attempts": 0,
+          "identity": [
+            [
+              "bugfix-rounding",
+              "2.0",
+              "b0ca6fd0ff4ca3694c7449f2391543569caef18348ffca6f271e095ef2fc6fdb",
+              "078f5de11d3f1e153835c5ea1963fee37925601625d004eebd63dd58a4b5b3e5",
+              "f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+              "reference"
+            ]
+          ],
+          "attempt_ids": [
+            "4655bfe3773c4609906d89a98b03d90d"
+          ],
+          "cost_usd": 0,
+          "known_cost_subtotal_usd": 0,
+          "unknown_cost_attempts": 0,
+          "cost_sources": {
+            "no_provider_requests": 1
+          }
+        },
+        "feature-slugify": {
+          "slots": 1,
+          "slot_states": {
+            "passed": 1
+          },
+          "attempts": 2,
+          "passes": 1,
+          "outcomes": {
+            "interrupted_or_cancelled": 1,
+            "passed": 1
+          },
+          "verified_attempts": 1,
+          "verified_passes": 1,
+          "verified_cost_usd": 0,
+          "verified_cost_sources": {
+            "no_provider_requests": 1
+          },
+          "unverified_attempts": 1,
+          "identity": [
+            [
+              "feature-slugify",
+              "2.0",
+              "757cd2d7f4f02c7626efdb47d18276cdb73c783f5224a53005c6dde3f78f4964",
+              "10443bda8aa65b5fbd90269a8089a4ffce336a04f05b7c62d3d221b71a3046b8",
+              "f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+              "reference"
+            ]
+          ],
+          "attempt_ids": [
+            "4fc9800f5c7d44e3b3a3b36d07eaa023",
+            "bc4b35a1968646d9b45b7c55623b1b6b"
+          ],
+          "cost_usd": 0,
+          "known_cost_subtotal_usd": 0,
+          "unknown_cost_attempts": 0,
+          "cost_sources": {
+            "no_provider_requests": 2
+          }
+        },
+        "extraction-contacts": {
+          "slots": 1,
+          "slot_states": {
+            "passed": 1
+          },
+          "attempts": 1,
+          "passes": 1,
+          "outcomes": {
+            "passed": 1
+          },
+          "verified_attempts": 1,
+          "verified_passes": 1,
+          "verified_cost_usd": 0,
+          "verified_cost_sources": {
+            "no_provider_requests": 1
+          },
+          "unverified_attempts": 0,
+          "identity": [
+            [
+              "extraction-contacts",
+              "2.0",
+              "a368f0954df19de6077e74bbcbb0be2c7f6aa6975d8e70f9070bb41ca78f7bfd",
+              "2c976f715ee6fcc3cae242361c830a1d9f49b2cbc879c28872e8cf5309dfc0b2",
+              "f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+              "reference"
+            ]
+          ],
+          "attempt_ids": [
+            "f72bca7dd4a24267947b586c1827ac0d"
+          ],
+          "cost_usd": 0,
+          "known_cost_subtotal_usd": 0,
+          "unknown_cost_attempts": 0,
+          "cost_sources": {
+            "no_provider_requests": 1
+          }
+        }
+      },
+      "cost_usd": 0,
+      "known_cost_subtotal_usd": 0,
+      "unknown_cost_attempts": 0,
+      "cost_sources": {
+        "no_provider_requests": 4
+      }
+    },
+    {
+      "member": 1,
+      "label": "ref-b",
+      "run_id": "7f1fc3392efc4de19884addd2f907177",
+      "run_status": "COMPLETED",
+      "runner": "reference",
+      "provider": "none",
+      "model": "deterministic-reference",
+      "config_hash": "c783582d8feeec22d91ade6fc8aec32aa01858e437728fea4b26c9fd133b4bce",
+      "scheduled_slots": 3,
+      "slot_states": {
+        "failed": 3
+      },
+      "attempts": 3,
+      "passes": 0,
+      "cells": {
+        "bugfix-rounding": {
+          "slots": 1,
+          "slot_states": {
+            "failed": 1
+          },
+          "attempts": 1,
+          "passes": 0,
+          "outcomes": {
+            "verifier_rejected_cause_unresolved": 1
+          },
+          "verified_attempts": 1,
+          "verified_passes": 0,
+          "verified_cost_usd": 0,
+          "verified_cost_sources": {
+            "no_provider_requests": 1
+          },
+          "unverified_attempts": 0,
+          "identity": [
+            [
+              "bugfix-rounding",
+              "2.0",
+              "b0ca6fd0ff4ca3694c7449f2391543569caef18348ffca6f271e095ef2fc6fdb",
+              "078f5de11d3f1e153835c5ea1963fee37925601625d004eebd63dd58a4b5b3e5",
+              "f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+              "reference"
+            ]
+          ],
+          "attempt_ids": [
+            "37805c2df4dd4e7a92a05be16643c407"
+          ],
+          "cost_usd": 0,
+          "known_cost_subtotal_usd": 0,
+          "unknown_cost_attempts": 0,
+          "cost_sources": {
+            "no_provider_requests": 1
+          }
+        },
+        "feature-slugify": {
+          "slots": 1,
+          "slot_states": {
+            "failed": 1
+          },
+          "attempts": 1,
+          "passes": 0,
+          "outcomes": {
+            "verifier_rejected_cause_unresolved": 1
+          },
+          "verified_attempts": 1,
+          "verified_passes": 0,
+          "verified_cost_usd": 0,
+          "verified_cost_sources": {
+            "no_provider_requests": 1
+          },
+          "unverified_attempts": 0,
+          "identity": [
+            [
+              "feature-slugify",
+              "2.0",
+              "757cd2d7f4f02c7626efdb47d18276cdb73c783f5224a53005c6dde3f78f4964",
+              "10443bda8aa65b5fbd90269a8089a4ffce336a04f05b7c62d3d221b71a3046b8",
+              "f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+              "reference"
+            ]
+          ],
+          "attempt_ids": [
+            "cb9f5bd60ff14b62bf94eef5feeb379e"
+          ],
+          "cost_usd": 0,
+          "known_cost_subtotal_usd": 0,
+          "unknown_cost_attempts": 0,
+          "cost_sources": {
+            "no_provider_requests": 1
+          }
+        },
+        "extraction-contacts": {
+          "slots": 1,
+          "slot_states": {
+            "failed": 1
+          },
+          "attempts": 1,
+          "passes": 0,
+          "outcomes": {
+            "verifier_rejected_cause_unresolved": 1
+          },
+          "verified_attempts": 1,
+          "verified_passes": 0,
+          "verified_cost_usd": 0,
+          "verified_cost_sources": {
+            "no_provider_requests": 1
+          },
+          "unverified_attempts": 0,
+          "identity": [
+            [
+              "extraction-contacts",
+              "2.0",
+              "a368f0954df19de6077e74bbcbb0be2c7f6aa6975d8e70f9070bb41ca78f7bfd",
+              "2c976f715ee6fcc3cae242361c830a1d9f49b2cbc879c28872e8cf5309dfc0b2",
+              "f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+              "reference"
+            ]
+          ],
+          "attempt_ids": [
+            "5dd08bc898fa4bcca1083a3cc5acf5df"
+          ],
+          "cost_usd": 0,
+          "known_cost_subtotal_usd": 0,
+          "unknown_cost_attempts": 0,
+          "cost_sources": {
+            "no_provider_requests": 1
+          }
+        }
+      },
+      "cost_usd": 0,
+      "known_cost_subtotal_usd": 0,
+      "unknown_cost_attempts": 0,
+      "cost_sources": {
+        "no_provider_requests": 3
+      }
+    }
+  ],
+  "comparison_groups": [
+    {
+      "runner": "reference",
+      "members": [
+        "ref-a",
+        "ref-b"
+      ],
+      "comparable_tasks": [
+        "bugfix-rounding",
+        "feature-slugify",
+        "extraction-contacts"
+      ],
+      "excluded_tasks": {},
+      "results": [
+        {
+          "label": "ref-a",
+          "attempts": 3,
+          "passes": 3,
+          "pass_rate": 1.0,
+          "unverified_attempts_excluded": 1,
+          "cost_usd": 0,
+          "cost_sources": {
+            "no_provider_requests": 3
+          }
+        },
+        {
+          "label": "ref-b",
+          "attempts": 3,
+          "passes": 0,
+          "pass_rate": 0.0,
+          "unverified_attempts_excluded": 0,
+          "cost_usd": 0,
+          "cost_sources": {
+            "no_provider_requests": 3
+          }
+        }
+      ],
+      "costs_comparable": true
+    }
+  ],
+  "cost_usd": 0,
+  "known_cost_subtotal_usd": 0,
+  "unknown_cost_attempts": 0,
+  "cost_sources": {
+    "no_provider_requests": 7
+  },
+  "basis": "Pass rates compare members only on tasks where every member has terminal attempts with the same verified task, fixture, image and runner identity. Attempts whose saved identity cannot be verified are excluded and counted. Reference controls and model runs never pool.",
+  "uncertainty": "Observational attempts. Small samples do not establish a causal difference. Unknown costs stay unknown; the spend bound counts each unsettled request at its full local reserve."
+}

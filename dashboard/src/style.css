@@ -82,3 +82,25 @@ button,a,select{touch-action:manipulation;-webkit-tap-highlight-color:#087f7830}
 @media(prefers-color-scheme:dark){.settings-list dt{color:#aebfc0}.settings-list dd{color:#d1dddd}}
 
 .matched-comparisons .panel{padding:16px}.matched-comparisons p{font-size:12px;line-height:1.5;color:var(--muted)}.comparison-controls{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}.comparison-controls label{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;font-size:12px}.comparison-controls select{width:100%;min-width:0;padding:9px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}.matched-comparisons th small,.matched-comparisons td small{display:block;white-space:normal;overflow-wrap:anywhere;max-width:36ch;margin-top:5px}.matched-comparisons .table-wrap{margin:14px 0}.matched-comparisons table{min-width:720px}.matched-comparisons summary{cursor:pointer}.matched-comparisons .table-wrap:focus-visible{outline:2px solid #087f78}.matched-comparisons li{margin:10px 0}.matched-comparisons th{text-align:left}.matched-comparisons details small{max-width:32ch}@media(max-width:680px){.comparison-controls{flex-direction:column}.matched-comparisons .panel{padding:12px}}
+
+/* Batch runs. Author: Ethan. */
+.batch-panel{padding:17px 19px;margin:0 0 14px}
+.batch-panel .panel-title{padding:0;margin-bottom:10px}
+.batch-select{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.batch-select select{max-width:min(520px,70vw);min-height:36px}
+.batch-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+.batch-stats>div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.batch-stats dt{font-size:10px;color:var(--muted);margin-bottom:3px}
+.batch-stats dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.batch-notes{margin:0 0 12px;padding-left:20px;font-size:12px;line-height:1.55}
+.batch-heading{font:700 13px Manrope,sans-serif;margin:16px 0 8px}
+.batch-group p{font-size:12px;line-height:1.5;margin:6px 0}
+.batch-group details{font-size:12px;margin:6px 0 10px}
+.batch-panel td small{display:block}
+.batch-panel .trial-open{background:none;border:0;padding:4px 2px;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.batch-error{color:#96383d;font-size:12px}
+@media(prefers-color-scheme:dark){.batch-error{color:#f0a3a7}}
+@media(max-width:680px){.batch-panel{padding:14px}.batch-select{display:flex;flex-direction:column;align-items:stretch}}
+.batch-panel .matrix-empty{color:var(--muted)}
+@media(prefers-color-scheme:dark){td,.matrix-wrap tbody th{color:#c9d6d7}}
+.batch-basis{margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.5;max-width:90ch}

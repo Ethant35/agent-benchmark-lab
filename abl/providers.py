@@ -21,6 +21,35 @@ TOOLS = [
  {'type':'function','function':{'name':'finish','description':'Signal task completion; independent verifier decides success','parameters':{'type':'object','properties':{'message':{'type':'string'}},'required':['message'],'additionalProperties':False}}},
 ]
 
+SYSTEM_PROMPT='Complete the task using the permitted tools. Files are in /workspace. Do not assume success; finish when done.'
+
+
+def initial_messages(task):
+    return [{'role':'system','content':SYSTEM_PROMPT},{'role':'user','content':task.description}]
+
+
+def request_body(c,messages,allowed):
+    body=dict(model=c.model,messages=messages,tools=[t for t in TOOLS if t['function']['name'] in allowed],
+        max_tokens=c.max_output_tokens,stream=c.streaming)
+    if c.temperature is not None: body['temperature']=c.temperature
+    if c.reasoning_effort is not None:
+        if c.provider=='openrouter': body['reasoning']={'effort':c.reasoning_effort}
+        else: body['reasoning_effort']=c.reasoning_effort
+    if c.provider=='openrouter': body['provider']={'require_parameters':True,'allow_fallbacks':False}
+    elif c.streaming and c.stream_usage: body['stream_options']={'include_usage':True}
+    return body
+
+
+def request_reserve(c,request_bytes):
+    """Local spending reserve for one request: bytes as an input-token upper bound."""
+    return ((request_bytes+4096)*c.input_price_per_million+c.max_output_tokens*c.output_price_per_million)/1e6
+
+
+def first_request_reserve(c,task):
+    body=request_body(c,initial_messages(task),task.allowed_tools)
+    return request_reserve(c,len(json.dumps(body).encode()))
+
+
 class CompatibleProvider:
     def __init__(self,config):
         self.config=config
@@ -124,16 +153,9 @@ class CompatibleProvider:
 
     async def _request(self,messages,allowed,check,remaining_budget,progress):
         c=self.config
-        body=dict(model=c.model,messages=messages,tools=[t for t in TOOLS if t['function']['name'] in allowed],
-            max_tokens=c.max_output_tokens,stream=c.streaming)
-        if c.temperature is not None: body['temperature']=c.temperature
-        if c.reasoning_effort is not None:
-            if c.provider=='openrouter': body['reasoning']={'effort':c.reasoning_effort}
-            else: body['reasoning_effort']=c.reasoning_effort
-        if c.provider=='openrouter': body['provider']={'require_parameters':True,'allow_fallbacks':False}
-        elif c.streaming and c.stream_usage: body['stream_options']={'include_usage':True}
+        body=request_body(c,messages,allowed)
         request_bytes=len(json.dumps(body).encode())
-        reserve=((request_bytes+4096)*c.input_price_per_million+c.max_output_tokens*c.output_price_per_million)/1e6
+        reserve=request_reserve(c,request_bytes)
         if not math.isfinite(remaining_budget) or reserve>remaining_budget:
             raise BudgetExceeded(f'Request reserve {reserve:.6f} exceeds remaining budget {remaining_budget:.6f}')
         headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json','Accept-Encoding':'identity'}

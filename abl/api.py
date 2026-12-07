@@ -102,6 +102,20 @@ def create_app(root):
             raise HTTPException(400, 'Choose two different configurations')
         return store.compare(left, right, run_id=run_id, model=model, provider=provider, task_id=task_id)
 
+    @app.get('/api/batches')
+    def batches():
+        return [{'id': b['id'], 'status': b['status'], 'created_at': b['created_at'],
+                 'members': [m['label'] for m in b['members']]} for b in store.batches()]
+    @app.get('/api/batches/{bid}')
+    def batch_detail(bid:str):
+        from .models import validate_run_id
+        from .batch import batch_summary
+        try: validate_run_id(bid)
+        except ValueError: raise HTTPException(400,'Invalid batch ID')
+        found=batch_summary(store,bid)
+        if not found: raise HTTPException(404,'Batch not found')
+        return found
+
     @app.get('/api/trials/{tid}')
     def trial(tid:str):
         found=store.trials(id=tid)

@@ -10,7 +10,7 @@ import uuid
 from .models import Config, load_tasks, tree_hash, validate_run_id
 from .store import Store, now
 from .isolation import Sandbox, runtime_name, BoundaryError, TrialTimeout, TrialCancelled, OutputLimit, ArtifactLimit
-from .providers import CompatibleProvider, ProviderError, Unsupported, CredentialsMissing, BudgetExceeded
+from .providers import CompatibleProvider, initial_messages, ProviderError, Unsupported, CredentialsMissing, BudgetExceeded
 
 class StepLimit(RuntimeError): pass
 
@@ -23,10 +23,13 @@ def image_identity(runtime, image):
     return identity
 
 
-def corpus_manifest(tasks, chosen, image_id):
-    return {'schema_version':1, 'image_id':image_id,
-            'tasks':[{'id':tid, 'version':tasks[tid][0].version,
-                      'sha256':tree_hash(tasks[tid][1])} for tid in chosen]}
+def corpus_manifest(tasks, chosen, image_id, task_set=None):
+    manifest = {'schema_version':1, 'image_id':image_id,
+                'tasks':[{'id':tid, 'version':tasks[tid][0].version,
+                          'sha256':tree_hash(tasks[tid][1])} for tid in chosen]}
+    if task_set is not None:
+        manifest['task_set'] = task_set
+    return manifest
 
 
 def manifest_hash(manifest):
@@ -51,8 +54,8 @@ def trial_record(rid,slot,task,folder,config,root):
             'artifacts':'SHA256 task/fixture and container image identifiers','timestamps':'UTC system clock'})
 
 class Execution:
-    def __init__(self,store,rid,slot,task,folder,config,runtime,observer=None):
-        self.observer=observer
+    def __init__(self,store,rid,slot,task,folder,config,runtime,observer=None,budget_guard=None):
+        self.observer=observer; self.budget_guard=budget_guard
         self.store=store; self.rid=rid; self.task=task; self.folder=folder; self.config=config
         self.t=trial_record(rid,slot,task,folder,config,store.root)
         self.dir=Path(self.t['artifact_dir']); self.dir.mkdir(parents=True,mode=0o700)
@@ -117,6 +120,7 @@ print('ISOLATION_DENIED')
             if result['exit_code']!=0: raise RuntimeError('Reference action failed: '+result['stderr'])
     def usage(self,result):
         self.requests.append(result)
+        self.t['unsettled_reserve_usd']=None
         for field,key in [('input_tokens','prompt_tokens'),('output_tokens','completion_tokens'),('cached_input_tokens','cached_tokens')]:
             values=[]
             for r in self.requests:
@@ -139,20 +143,27 @@ print('ISOLATION_DENIED')
             self.t['ttft_seconds']=result['ttft_seconds']; self.t['sources']['ttft_seconds']='first streamed output measured from request start'
     def agent(self):
         provider=CompatibleProvider(self.config)
-        messages=[{'role':'system','content':'Complete the task using the permitted tools. Files are in /workspace. Do not assume success; finish when done.'},
-            {'role':'user','content':self.task.description}]
+        messages=initial_messages(self.task)
         budget=min(self.config.spend_limit_usd,self.task.cost_budget_usd or self.config.spend_limit_usd)
         # Run-level spend ceiling includes earlier failures and resumed attempts.
         earlier=[t for t in self.store.trials(run_id=self.rid) if t['id']!=self.t['id']]
-        if any(t.get('cost_usd') is None for t in earlier): raise BudgetExceeded('Earlier attempt has unknown cost; cannot safely continue run spending')
-        prior=sum(t['cost_usd'] for t in earlier)
+        if self.budget_guard is None:
+            if any(t.get('cost_usd') is None for t in earlier): raise BudgetExceeded('Earlier attempt has unknown cost; cannot safely continue run spending')
+            prior=sum(t['cost_usd'] for t in earlier)
+        else:
+            # A batch bounds unknown charges by their saved request reserve.
+            bounds=[charge_bound(t) for t in earlier]
+            if any(b is None for b in bounds): raise BudgetExceeded('Earlier attempt has no finite charge bound; cannot safely continue batch spending')
+            prior=sum(bounds)
         budget-=prior
         for _ in range(self.config.max_requests):
             token_limit=self.config.token_budget or self.task.token_budget
             if token_limit and len(json.dumps(messages).encode())+4096+self.config.max_output_tokens > token_limit-(self.t['input_tokens'] or 0)-(self.t['output_tokens'] or 0):
                 raise BudgetExceeded('Conservative request token reserve exceeds remaining token budget')
+            remaining=budget-(self.t['cost_usd'] or 0)
+            if self.budget_guard is not None: remaining=min(remaining,self.budget_guard())
             result=provider.request(messages,self.task.allowed_tools,self.box.check,
-                budget-(self.t['cost_usd'] or 0),progress=self.provider_progress)
+                remaining,progress=self.provider_progress)
             self.usage(result)
             self.request_pending=False; self.t['request_pending']=False
             self.event('provider',**result)
@@ -179,6 +190,7 @@ print('ISOLATION_DENIED')
             self.t['cost_usd']=None
             self.t['cost_source']='unavailable: incomplete request'
             self.t['sources']['cost_usd']=self.t['cost_source']
+            self.t['unsettled_reserve_usd']=data['request_reserve_usd']
         elif kind=='generation':
             if data['response_id'] not in self.t['generation_ids']:
                 self.t['generation_ids'].append(data['response_id'])
@@ -264,6 +276,29 @@ print('ISOLATION_DENIED')
             if finalization_interrupt is not None: raise finalization_interrupt
         return self.t
 
+def charge_bound(trial):
+    """Largest charge a saved attempt may have incurred, for spending guards only.
+
+    Known costs count exactly. An unsettled request counts at its full local
+    reserve. Reported costs stay unknown; this bound is never shown as a cost.
+    None means no finite bound can be proven.
+    """
+    if trial.get('cost_usd') is not None:
+        return trial['cost_usd']
+    reserve = trial.get('unsettled_reserve_usd')
+    if reserve is None:
+        return None
+    return (trial.get('known_cost_subtotal_usd') or 0) + reserve
+
+
+def may_have_been_charged(trial):
+    """True unless the saved attempt provably sent no provider request."""
+    if trial.get('runner') == 'reference':
+        return False
+    return not (trial.get('cost_usd') == 0 and trial.get('cost_source') == 'no_provider_requests'
+                and not trial.get('generation_ids') and not trial.get('request_pending'))
+
+
 def run_suite(root,config,resume=None,observer=None):
     if resume is not None:
         validate_run_id(resume)
@@ -273,67 +308,102 @@ def run_suite(root,config,resume=None,observer=None):
         return _run_locked(store.root,config,resume,observer)
 
 
+class RunSession:
+    """One run's lock, manifest and slot schedule. Callers choose slot order."""
+
+    def __init__(self,store,config,runtime,tasks,observer=None,budget_guard=None,task_set=None):
+        self.store=store; self.config=config; self.runtime=runtime; self.tasks=tasks
+        self.observer=observer; self.budget_guard=budget_guard
+        self.chosen=config.tasks or list(tasks)
+        if any(t not in tasks for t in self.chosen): raise ValueError('Unknown task ID')
+        self.manifest=corpus_manifest(tasks,self.chosen,image_identity(runtime,config.image),task_set)
+        self.schedule=list(enumerate(self.chosen*config.repeats))
+        self.rid=None; self.lock=None
+
+    def open(self,resume=None):
+        rid=resume or uuid.uuid4().hex; store=self.store; config=self.config
+        lock=os.fdopen(os.open(store.root/(rid+'.lock'),os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600),'a+')
+        try:
+            try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError: raise ValueError('This run is already active')
+            if resume:
+                old=store.run(rid)
+                if not old: raise ValueError('Run not found')
+                if old['config']!=config.model_dump(): raise ValueError('Resume config must match persisted configuration')
+                saved=store.manifest(rid)
+                if saved is None:
+                    raise ValueError('Legacy run has no immutable manifest; retain it for reports and start a new run')
+                if saved!=self.manifest:
+                    raise ValueError('Corpus or container image changed; restore the original inputs or start a new run')
+                self.recover(rid)
+                store.state(rid,'RUNNING',False)
+            else: store.create_run(rid,config.model_dump(),manifest=self.manifest)
+        except BaseException:
+            lock.close(); raise
+        self.rid=rid; self.lock=lock
+        return rid
+
+    def recover(self,rid):
+        # Crash-recovery keeps completed slots and records abandoned running attempts.
+        store=self.store
+        for t in store.trials(run_id=rid):
+            if t['status']=='RUNNING':
+                if t.get('request_pending'):
+                    for field in ('cost_usd','input_tokens','output_tokens','cached_input_tokens'):
+                        t[field]=None
+                        t['sources'][field]='unavailable: interrupted request'
+                    t['cost_source']='unavailable: interrupted request'
+                box=Sandbox(self.runtime,self.config.image,t['id'],time.monotonic()+30,lambda:False)
+                t['cleanup_errors']=box.cleanup()
+                partial=store.root/'artifacts'/t['id']/'agent/workspace.tar.partial'
+                if partial.exists():
+                    t['artifact']={'status':'interrupted','bytes_written':partial.stat().st_size,
+                        'source':'recovered host partial archive; removed during resume'}
+                    partial.unlink()
+                t.update(status='INTERRUPTED',failure_category='process_lost',completed_at=now())
+                store.save(t)
+
+    def latest(self):
+        return {t['slot']:t for t in self.store.trials(run_id=self.rid)}
+
+    def execute(self,slot):
+        tid=self.schedule[slot][1]; store=self.store; config=self.config
+        if corpus_manifest(self.tasks,self.chosen,image_identity(self.runtime,config.image),
+                           self.manifest.get('task_set'))!=self.manifest:
+            raise ValueError('Corpus or container image changed during this run')
+        execution=Execution(store,self.rid,slot,*self.tasks[tid],config,self.runtime,self.observer,self.budget_guard)
+        if self.observer: self.observer({'kind':'trial_started','task_id':tid,'run_id':self.rid})
+        execution.t['corpus_hash']=manifest_hash(self.manifest)
+        # Use the inspected immutable image, even if the tag moves later.
+        execution.box.image=self.manifest['image_id']
+        t=execution.execute()
+        if self.observer: self.observer({'kind':'trial_finished','trial_id':t['id'],'task_id':tid,'status':t['status']})
+        else: print(json.dumps({'trial_id':t['id'],'task_id':tid,'status':t['status']}),flush=True)
+        return t
+
+    def close(self):
+        if self.lock is not None: self.lock.close(); self.lock=None
+
+
 def _run_locked(root,config,resume=None,observer=None):
     store=Store(root); runtime=runtime_name(config.runtime); tasks=load_tasks()
-    chosen=config.tasks or list(tasks)
-    if any(t not in tasks for t in chosen): raise ValueError('Unknown task ID')
-    manifest=corpus_manifest(tasks,chosen,image_identity(runtime,config.image))
-    rid=resume or uuid.uuid4().hex
-    lock=os.fdopen(os.open(store.root/(rid+'.lock'),os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600),'a+')
+    session=RunSession(store,config,runtime,tasks,observer)
+    rid=session.open(resume)
     try:
-        try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except BlockingIOError: raise ValueError('This run is already active')
-        if resume:
-            old=store.run(rid)
-            if not old: raise ValueError('Run not found')
-            if old['config']!=config.model_dump(): raise ValueError('Resume config must match persisted configuration')
-            saved=store.manifest(rid)
-            if saved is None:
-                raise ValueError('Legacy run has no immutable manifest; retain it for reports and start a new run')
-            if saved!=manifest:
-                raise ValueError('Corpus or container image changed; restore the original inputs or start a new run')
-            # Crash-recovery keeps completed slots and records abandoned running attempts.
-            for t in store.trials(run_id=rid):
-                if t['status']=='RUNNING':
-                    if t.get('request_pending'):
-                        for field in ('cost_usd','input_tokens','output_tokens','cached_input_tokens'):
-                            t[field]=None
-                            t['sources'][field]='unavailable: interrupted request'
-                        t['cost_source']='unavailable: interrupted request'
-                    box=Sandbox(runtime,config.image,t['id'],time.monotonic()+30,lambda:False)
-                    t['cleanup_errors']=box.cleanup()
-                    partial=store.root/'artifacts'/t['id']/'agent/workspace.tar.partial'
-                    if partial.exists():
-                        t['artifact']={'status':'interrupted','bytes_written':partial.stat().st_size,
-                            'source':'recovered host partial archive; removed during resume'}
-                        partial.unlink()
-                    t.update(status='INTERRUPTED',failure_category='process_lost',completed_at=now())
-                    store.save(t)
-            store.state(rid,'RUNNING',False)
-        else: store.create_run(rid,config.model_dump(),manifest=manifest)
         if observer: observer({'kind':'run_started','run_id':rid})
         else: print(json.dumps({'run_id':rid}),flush=True)
-        previous={t['slot']:t for t in store.trials(run_id=rid)}
+        previous=session.latest()
         old_handler=signal.getsignal(signal.SIGTERM)
         def terminate(signum,frame): raise KeyboardInterrupt()
         signal.signal(signal.SIGTERM,terminate)
         try:
-            for slot,tid in enumerate(chosen*config.repeats):
+            for slot,tid in session.schedule:
                 if slot in previous and previous[slot]['status'] not in ('INTERRUPTED','CANCELLED'): continue
                 if store.cancelled(rid): break
-                if corpus_manifest(tasks,chosen,image_identity(runtime,config.image))!=manifest:
-                    raise ValueError('Corpus or container image changed during this run')
-                execution=Execution(store,rid,slot,*tasks[tid],config,runtime,observer)
-                if observer: observer({'kind':'trial_started','task_id':tid,'run_id':rid})
-                execution.t['corpus_hash']=manifest_hash(manifest)
-                # Use the inspected immutable image, even if the tag moves later.
-                execution.box.image=manifest['image_id']
-                t=execution.execute()
-                if observer: observer({'kind':'trial_finished','trial_id':t['id'],'task_id':tid,'status':t['status']})
-                else: print(json.dumps({'trial_id':t['id'],'task_id':tid,'status':t['status']}),flush=True)
+                session.execute(slot)
             store.state(rid,'CANCELLED' if store.cancelled(rid) else 'COMPLETED')
         except BaseException:
             store.state(rid,'INTERRUPTED'); raise
         finally: signal.signal(signal.SIGTERM,old_handler)
-    finally: lock.close()
+    finally: session.close()
     return rid

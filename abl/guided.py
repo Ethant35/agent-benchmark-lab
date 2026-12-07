@@ -103,20 +103,25 @@ def guided_config(path, root, resume):
     return read_config(path) if path else Config(tasks=['bugfix-rounding'], runtime='podman')
 
 
+def validate_model_config(config):
+    """Checks every model configuration must pass before any consent prompt."""
+    if any(not char.isprintable() for value in (config.model, config.endpoint, config.api_key_env, config.reasoning_effort or '') for char in value):
+        raise ValueError('Model, endpoint, credential variable and reasoning settings must not contain control characters.')
+    if not re.fullmatch(r'[A-Z_][A-Z0-9_]*', config.api_key_env):
+        raise ValueError('Credential environment variable must use uppercase letters, digits and underscores.')
+    if not config.model.strip() or config.model == 'deterministic-reference':
+        raise ValueError('Choose an explicit provider model ID.')
+    if not config.supports_tools: raise ValueError('Model must support tools; declare supports_tools: true after checking its capabilities.')
+    if config.input_price_per_million is None or config.output_price_per_million is None:
+        raise ValueError('Set conservative input and output prices before a model run.')
+
+
 def show_plan(config, root, resume=None):
     tasks = load_tasks()
     chosen = config.tasks or list(tasks)
     if any(t not in tasks for t in chosen): raise ValueError('Unknown task in configuration. See abl tasks list.')
     if config.runner == 'agent':
-        if any(not char.isprintable() for value in (config.model, config.endpoint, config.api_key_env, config.reasoning_effort or '') for char in value):
-            raise ValueError('Model, endpoint, credential variable and reasoning settings must not contain control characters.')
-        if not re.fullmatch(r'[A-Z_][A-Z0-9_]*', config.api_key_env):
-            raise ValueError('Credential environment variable must use uppercase letters, digits and underscores.')
-        if not config.model.strip() or config.model == 'deterministic-reference':
-            raise ValueError('Choose an explicit provider model ID.')
-        if not config.supports_tools: raise ValueError('Model must support tools; declare supports_tools: true after checking its capabilities.')
-        if config.input_price_per_million is None or config.output_price_per_million is None:
-            raise ValueError('Set conservative input and output prices before a model run.')
+        validate_model_config(config)
     integration = all('integration' in tasks[tid][0].version.lower() for tid in chosen)
     model_kind = 'Model integration check' if integration else 'Model benchmark'
     typer.echo(model_kind if config.runner == 'agent' else f'Reference control · mode: {config.reference_mode} · No provider requests · $0 API cost')

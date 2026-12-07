@@ -182,3 +182,36 @@ def test_unrepresentable_usage_cost_is_a_provider_error(monkeypatch):
     payload=json.dumps({'choices':[{'message':{'role':'assistant','content':'ok'}}],'usage':{'cost':10**400}}).encode()
     with endpoint(payload) as (url,_):
         with pytest.raises(ProviderError):provider(monkeypatch,url,False).request([],['finish'],lambda:None,1)
+
+
+def test_batch_guard_refuses_request_without_contacting_endpoint(monkeypatch,tmp_path):
+    with endpoint(b'') as (url,hits):
+        run=execution(tmp_path,provider(monkeypatch,url).config)
+        run.budget_guard=lambda: .000001
+        with pytest.raises(BudgetExceeded): run.agent()
+        assert hits == [] and run.store.trials()[0]['cost_usd'] == 0
+
+
+def test_inflight_request_keeps_reserve_as_charge_bound(monkeypatch,tmp_path):
+    from abl.engine import charge_bound, may_have_been_charged
+    payload=frame({'id':'gen-incomplete','choices':[{'index':0,'delta':{'content':'partial'}}]})
+    with endpoint(payload) as (url,_):
+        run=execution(tmp_path,provider(monkeypatch,url).config)
+        with pytest.raises(ProviderError): run.agent()
+        saved=run.store.trials()[0]
+        assert saved['cost_usd'] is None and saved['unsettled_reserve_usd'] > 0
+        assert charge_bound(saved) == saved['unsettled_reserve_usd']
+        assert may_have_been_charged(saved)
+
+
+def test_batch_guard_counts_earlier_unknown_cost_at_its_bound(monkeypatch,tmp_path):
+    with endpoint(b'') as (url,hits):
+        config=provider(monkeypatch,url).config.model_copy(update={'spend_limit_usd':.02})
+        run=execution(tmp_path,config)
+        run.store.save(dict(id='c'*32,run_id='a'*32,slot=1,status='INTERRUPTED',runner='agent',
+                            cost_usd=None,known_cost_subtotal_usd=0,unsettled_reserve_usd=.0199))
+        run.budget_guard=lambda: 1.0
+        with pytest.raises(BudgetExceeded): run.agent()
+        assert hits == []
+        run.store.save(dict(id='c'*32,run_id='a'*32,slot=1,status='INTERRUPTED',runner='agent',cost_usd=None))
+        with pytest.raises(BudgetExceeded, match='finite charge bound'): run.agent()
