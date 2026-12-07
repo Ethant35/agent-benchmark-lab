@@ -20,6 +20,10 @@ Runtime: Podman 6.2.1, rootless machine `abl-benchmark`, image
 Identities: abl-core-2 `4c0cbbec7908…` (its twelve bundle hashes match the v1.3.0 bundle hashes recorded in
 evidence/grader-v2-20261028), abl-core-3 `fb0242c2e927…` from the clean tree.
 
+CLI acceptance (`tests/e2e.py`, `cli-acceptance.json`): BL-01 to BL-15 and BL-18 pass,
+including all 40 tasks through the public CLI, timeout, cancel, isolation probe,
+resume, export and cleanup. BL-16/17 (dashboard) and BL-19 to 22 (live model) not run.
+
 Before this run, the host pre-check found three weak verifiers (mutants that
 passed) in multistep-gradebook and multistep-inventory-sync; their alternate
 inputs were strengthened. See docs/TASK_SETS.md.
