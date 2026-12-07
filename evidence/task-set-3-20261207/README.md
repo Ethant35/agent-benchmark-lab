@@ -17,7 +17,7 @@ Runtime: Podman 6.2.1, rootless machine `abl-benchmark`, image
 | Cleanup errors / cost | 0 / $0 |
 | Slowest reference | 5.7 s wall (limit 30 s); new tasks at most 3.9 s |
 
-Identities: abl-core-2 `9cf84553…` (matches the v1.3.0 bundle hashes recorded in
+Identities: abl-core-2 `4c0cbbec7908…` (its twelve bundle hashes match the v1.3.0 bundle hashes recorded in
 evidence/grader-v2-20261028), abl-core-3 `fb0242c2e927…` from the clean tree.
 
 Before this run, the host pre-check found three weak verifiers (mutants that
