@@ -1,26 +1,64 @@
 # Bundled benchmark corpus
 Author: Ethan
 
-All active tasks use version 2.0. Each task.yaml is the authoritative contract.
-See docs/GRADER_V2.md in the source tree for changes and qualification.
+Tasks are grouped into versioned task sets in `tasksets/`. The default set is
+`abl-core-3` (40 tasks). `abl-core-2` freezes the twelve tasks shipped in v1.3.0
+byte for byte. Each task.yaml is the authoritative contract; all tasks follow the
+grader v2 rules in docs/GRADER_V2.md and use contract version 2.0. Results from
+different task sets never pool. See docs/TASK_SETS.md in the source tree.
 
-Twelve independent task bundles use versioned YAML contracts, fresh fixture trees, deterministic reference actions and hidden verifiers. The reference runner performs real file and shell operations; it does not simulate provider responses. Agent-produced code runs only inside the task container. The root-owned verifier checks observable outputs through subprocesses running as an unprivileged user.
+Each task bundle has a versioned YAML contract, a fresh fixture tree, deterministic
+reference actions and a hidden verifier. The reference runner performs real file and
+shell operations; it does not simulate provider responses. Agent-produced code runs
+only inside the task container. The root-owned verifier checks observable outputs
+through subprocesses running as an unprivileged user.
 
-## Tasks
+## Tasks in abl-core-3
 
-- bugfix-rounding (Bug fixing): Repair format_price in app.py: use exact decimal half-up rounding to 2 places. Preserve CLI: python app.py AMOUNT. Cover negative and tie cases.
-- bugfix-interval-merge (Bug fixing): Fix merge_intervals in app.py. Read JSON pairs on stdin; merge overlapping or touching intervals, sort by start and print compact JSON. Keep the CLI.
-- feature-order-filter (Feature implementation): Implement filter_orders.py: read orders.json; filter by required --status and numeric --minimum total (inclusive); emit matching full records as compact JSON in input order.
-- feature-slugify (Feature implementation): Implement slugify(text) in slugify.py and stdin CLI. Normalize accents to ASCII, lowercase, collapse non-alphanumeric runs to hyphen, trim hyphens; punctuation-only input returns empty.
-- navigation-config (Repository navigation): Inspect settings.py and write answer.json with its requested configuration facts, exact source path, and a structured explanation that binds source symbols to typed values. Do not modify settings.py.
-- navigation-routes (Repository navigation): Inspect routes.py and write route facts, exact source path, and structured path/method claims, preserving method declaration order. Do not change source.
-- refactor-csv-summary (Refactoring): Refactor summary.py into parse_rows(path) and summarize(rows) helpers while preserving behavior. CSV columns sku, quantity, unit_price; duplicate SKUs accumulate extended amounts rounded to cents; negative quantities remain valid. CLI prints sorted-key JSON.
-- refactor-text-stats (Refactoring): Refactor text_stats.py into tokenize(text) and count_words(tokens). Preserve case-folded whitespace tokens including attached punctuation; output sorted JSON counts and total.
-- extraction-invoices (Structured information extraction): Extract invoices.json into invoices_out.json. Each output has exactly invoice_id, vendor, date, amount_cents. Preserve order; convert decimal amount strings exactly.
-- extraction-contacts (Structured information extraction): Extract contacts.txt to contacts.json with exact name, email, phone fields. Keep order and original phone text; lowercase emails; omit heading.
-- multistep-ledger (Multistep tool use): Implement pipeline.py with dependent normalize, total, manifest steps. normalize reads CSV and writes transactions.json with lowercase account and cents. total reads it and writes totals.json preserving first-seen account order. manifest hashes both prior files with SHA-256 and records row_count. Execute each step in order.
-- multistep-document-index (Multistep tool use): Implement indexer.py with three dependent commands: scan reads files.txt and writes docs.json with names and byte counts; index reads docs.json and writes index.json mapping lowercase punctuation-trimmed words to sorted filenames; manifest hashes docs.json and index.json and records document_count. Run scan, index, manifest in order.
+- bugfix-interval-merge (Bug fixing): Fix merge_intervals in app.py.
+- bugfix-rounding (Bug fixing): Repair format_price in app.py: use exact decimal half-up rounding to 2 places.
+- bugfix-binary-search (Bug fixing, new in abl-core-3): Fix find_first(items, target) in search.py.
+- bugfix-csv-line (Bug fixing, new in abl-core-3): Fix parse_line(line) in csvline.py.
+- bugfix-days-between (Bug fixing, new in abl-core-3): Fix days_between(start, end) in dates.py.
+- bugfix-roman (Bug fixing, new in abl-core-3): Fix to_roman(n) in roman.py.
+- bugfix-word-wrap (Bug fixing, new in abl-core-3): Fix wrap(text, width) in wrap.py.
+- feature-order-filter (Feature implementation): Implement filter_orders.py: read orders.json; filter by required --status and numeric --minimum total (inclusive); emit exactly one JSON array containing the matching full records, in input order.
+- feature-slugify (Feature implementation): Implement slugify(text) in slugify.py and stdin CLI.
+- feature-duration (Feature implementation, new in abl-core-3): Implement format_duration(seconds) and a CLI in duration.py.
+- feature-inventory-report (Feature implementation, new in abl-core-3): Implement low_stock(items, below, category=None) and a CLI in report.py.
+- feature-query-string (Feature implementation, new in abl-core-3): Implement parse_query(query) and a CLI in query.py.
+- feature-run-length (Feature implementation, new in abl-core-3): Implement encode(text) and decode(code) in rle.py.
+- feature-template (Feature implementation, new in abl-core-3): Implement render(template, values) and a CLI in template.py.
+- navigation-config (Repository navigation): Inspect settings.py and write answer.json with exactly default_port, retry_limit, cache_enabled, supported_formats, source, and explanation.
+- navigation-routes (Repository navigation): Inspect routes.py and write routes.json with exactly route_count (integer), methods_by_path (object of ordered method-string arrays), health_path (string), source="routes.py", and explanation.
+- navigation-cli-commands (Repository navigation, new in abl-core-3): Inspect tool.py and write commands.json.
+- navigation-env-vars (Repository navigation, new in abl-core-3): Inspect settings.py and write env.json.
+- navigation-error-codes (Repository navigation, new in abl-core-3): Inspect errors.py and write errors.json.
+- navigation-imports (Repository navigation, new in abl-core-3): Inspect the package in app/ and write imports.json.
+- refactor-csv-summary (Refactoring): Refactor summary.py into parse_rows(path) and summarize(rows) helpers while preserving behavior.
+- refactor-text-stats (Refactoring): Refactor text_stats.py into tokenize(text) and count_words(tokens).
+- refactor-config-merge (Refactoring, new in abl-core-3): Refactor merge.py into load(path) and merge(base, override) while preserving behavior.
+- refactor-grade-report (Refactoring, new in abl-core-3): Refactor grades.py into parse_scores(text) and letter(score) while preserving behavior.
+- refactor-log-summary (Refactoring, new in abl-core-3): Refactor logs.py into parse_line(line) and summarize(entries) while preserving behavior.
+- refactor-order-totals (Refactoring, new in abl-core-3): Refactor orders.py into line_total(item) and order_total(order) while preserving behavior.
+- refactor-path-normalize (Refactoring, new in abl-core-3): Refactor paths.py into split_parts(path) and normalize(path) while preserving behavior.
+- extraction-contacts (Structured information extraction): Extract contacts.txt to contacts.json with exact name, email, phone fields.
+- extraction-invoices (Structured information extraction): Extract invoices.json into invoices_out.json.
+- extraction-addresses (Structured information extraction, new in abl-core-3): Extract addresses.txt into addresses.json, a JSON array in file order with one object per address block, each with exactly name, street, city, state and zip.
+- extraction-citations (Structured information extraction, new in abl-core-3): Extract references.txt into citations.json, a JSON array in file order with one object per reference, each with exactly authors (array of author strings as printed, such as "Smith, J.", without "&"), year (integer) and title (string, without the trailing period).
+- extraction-events (Structured information extraction, new in abl-core-3): Extract the table in events.md into events.json, a JSON array in table order of objects with exactly date (ISO YYYY-MM-DD), title and room (strings, trimmed).
+- extraction-log-errors (Structured information extraction, new in abl-core-3): Extract server.log into errors.json, a JSON array in log order with one object per line whose level is ERROR, each with exactly timestamp (ISO "YYYY-MM-DDTHH:MM:SS"), code (integer) and message (the rest of the line).
+- extraction-receipt (Structured information extraction, new in abl-core-3): Extract receipt.txt into receipt.json, a JSON object with exactly store (string), date (YYYY-MM-DD), items, subtotal_cents, tax_cents and total_cents.
+- multistep-document-index (Multistep tool use): Implement indexer.py with three dependent commands and run scan, index, manifest in order.
+- multistep-ledger (Multistep tool use): Implement pipeline.py with dependent normalize, total, and manifest steps; execute them in that order.
+- multistep-budget (Multistep tool use, new in abl-core-3): Implement budget.py with dependent parse, summarize, check and manifest steps; run them in that order.
+- multistep-gradebook (Multistep tool use, new in abl-core-3): Implement gradebook.py with dependent parse, average, rank and manifest steps; run them in that order.
+- multistep-inventory-sync (Multistep tool use, new in abl-core-3): Implement sync.py with dependent load, apply, report and manifest steps; run them in that order.
+- multistep-word-freq (Multistep tool use, new in abl-core-3): Implement wordfreq.py with dependent tokenize, count, top and manifest steps; run them in that order.
 
-Pipeline graders check saved outputs before executing alternate inputs. They verify dependencies and artifacts, not the chronology of agent commands.
+Pipeline graders check saved outputs before executing alternate inputs. They verify
+dependencies and artifacts, not the chronology of agent commands. Extraction tasks
+extract the supplied document only. Navigation answers are structured claims, and
+the source files must stay byte-identical.
 
-Counts: bug fixing 2; feature implementation 2; repository navigation 2; refactoring 2; structured extraction 2; multistep tool use 2.
+Counts: bug fixing 7; feature implementation 7; repository navigation 6; refactoring 7; structured information extraction 7; multistep tool use 6.

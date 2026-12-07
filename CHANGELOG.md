@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add versioned task sets. `abl-core-3` (default, 40 tasks) adds 28 calibrated
+  tasks to the twelve v1.3.0 tasks, which stay frozen as `abl-core-2`. Manifests
+  record the set; matched and batch comparisons never pool across sets or with
+  legacy runs. Add `abl tasks sets` and `abl tasks list --task-set`.
 - Add batch runs: `abl batch start|list|show|cancel` and a dashboard batch view.
   Several configurations share one task schedule and one finite local spending
   cap, with a dry-run cost preview, explicit consent bound to the plan hash,

@@ -131,6 +131,10 @@ The lower-level `abl run --config FILE --root DIR` command remains for advanced 
 
 The historical full-corpus DeepSeek run recorded 8 PASS, 3 FAIL, and 1 TIMEOUT at an observed key charge of $0.014957188. Separately, the provider integration check used a versioned 120-second task contract and cost $0.001403188. That integration check did not extend or rescore any historical 30-second benchmark task. See the [original benchmark report](evidence/full-deepseek-1017/REPORT.md) and [current readiness record](READINESS.md).
 
+Tasks come in [versioned task sets](docs/TASK_SETS.md). The default `abl-core-3`
+has 40 tasks across six categories; `abl-core-2` keeps the twelve v1.3.0 tasks.
+Results from different task sets are never compared.
+
 The release includes [matched comparisons](docs/MATCHED_COMPARISONS.md)
 from saved attempts, with task identity checks, configuration differences, evidence,
 costs and exclusions. Read the [task and grader audit](docs/TASK_GRADER_AUDIT.md)
