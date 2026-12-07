@@ -1,0 +1,32 @@
+schema_version: 1
+id: navigation-cli-commands
+version: '2.0'
+category: navigation
+description: 'Inspect tool.py and write commands.json. Do not change tool.py. Write a JSON object with
+  exactly
+
+  source ("tool.py") and commands, an array of subcommands in declaration order. Each command object has
+
+  exactly name, aliases (array of alias strings in declaration order), positionals (array of positional
+
+  argument names in declaration order) and options (array of option flags such as "--tag" in declaration
+
+  order). Exclude the built-in help option. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- commands.json
+cleanup: always

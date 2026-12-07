@@ -1,0 +1,48 @@
+schema_version: 1
+id: multistep-gradebook
+version: '2.0'
+category: multistep
+description: 'Implement gradebook.py with dependent parse, average, rank and manifest steps; run them
+  in that order.
+
+  parse reads scores.csv (columns name,score; a student may appear on several rows; scores are integers)
+
+  and writes students.json, a JSON array of objects with exactly name and scores (array of integers in
+
+  input order), ordered by each name''s first appearance. average reads students.json and writes
+
+  averages.json, a JSON array in the same order of objects with exactly name and average_tenths: the mean
+
+  score times ten, rounded to the nearest integer with halves rounded up. rank reads averages.json and
+
+  writes ranking.json, a JSON array of names ordered by average_tenths descending, then name ascending.
+
+  manifest writes manifest.json, an object with exactly sha256 (mapping students.json, averages.json and
+
+  ranking.json to the lowercase hex SHA-256 of their exact bytes) and student_count. Leave all required
+  output files present. The verifier checks saved outputs before rerunning the commands on other inputs,
+  including empty input. Execution history itself is not graded; the implemented dependency chain and
+  output artifacts are graded. All counts and cent or tenth values must be JSON integers, not floats or
+  booleans. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- gradebook.py
+- students.json
+- averages.json
+- ranking.json
+- manifest.json
+cleanup: always

@@ -1,0 +1,32 @@
+schema_version: 1
+id: feature-duration
+version: '2.0'
+category: feature
+description: 'Implement format_duration(seconds) and a CLI in duration.py. seconds is a non-negative integer.
+  Use
+
+  the units d (86400 seconds), h (3600), m (60) and s (1), largest first, omit units whose value is
+
+  zero, and join parts with one space, for example "1d 2h 5s". Zero returns "0s". Raise ValueError for
+
+  a negative number, a boolean or a non-integer. CLI: python duration.py SECONDS prints the result. The
+
+  module must be safe to import. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- duration.py
+cleanup: always

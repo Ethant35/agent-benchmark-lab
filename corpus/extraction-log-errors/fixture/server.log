@@ -1,0 +1,6 @@
+[2026-11-05 09:59:58] INFO request ok: ERROR 500 is only text here
+[2026-11-05 10:00:01] ERROR 503 Upstream timeout
+[2026-11-05 10:00:02] WARN 429 Slow down
+[2026-11-05 10:00:07] ERROR 500 Null pointer in handler
+[2026-11-05 10:01:00] DEBUG retrying
+[2026-11-05 10:02:30] ERROR 404 Missing route /v2/items

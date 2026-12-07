@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "references.txt"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "citations.json",
+      "content": "[\n  {\n    \"authors\": [\n      \"Smith, J.\",\n      \"Lee, K.\"\n    ],\n    \"year\": 2019,\n    \"title\": \"Learning to rank tools\"\n  },\n  {\n    \"authors\": [\n      \"Garcia, M.\"\n    ],\n    \"year\": 2021,\n    \"title\": \"Fast parsers\"\n  },\n  {\n    \"authors\": [\n      \"Nguyen, T.\",\n      \"Patel, R.\",\n      \"Okafor, C.\"\n    ],\n    \"year\": 2020,\n    \"title\": \"On benchmarks for agents: A review\"\n  }\n]\n"
+    }
+  }
+]

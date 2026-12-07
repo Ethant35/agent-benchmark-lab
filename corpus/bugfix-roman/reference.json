@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "roman.py",
+      "content": "import sys\n\nPAIRS = [(1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"), (100, \"C\"), (90, \"XC\"), (50, \"L\"),\n         (40, \"XL\"), (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\")]\n\n\ndef to_roman(n):\n    if not 1 <= n <= 3999:\n        raise ValueError(\"n must be in 1..3999\")\n    out = \"\"\n    for value, letter in PAIRS:\n        while n >= value:\n            out += letter\n            n -= value\n    return out\n\n\nif __name__ == \"__main__\":\n    print(to_roman(int(sys.argv[1])))\n"
+    }
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "budget.py",
+      "content": "import csv, hashlib, json, sys\nfrom decimal import Decimal\n\n\ndef dump(path, value):\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        handle.write(json.dumps(value) + \"\\n\")\n\n\ndef load(path):\n    with open(path, encoding=\"utf-8\") as handle:\n        return json.load(handle)\n\n\ndef cents(text):\n    return int(Decimal(text.strip()) * 100)\n\n\ndef main(step):\n    if step == \"parse\":\n        with open(\"expenses.csv\", newline=\"\", encoding=\"utf-8\") as handle:\n            dump(\"expenses.json\", [{\"category\": r[\"category\"].strip().lower(), \"cents\": cents(r[\"amount\"])} for r in csv.DictReader(handle)])\n    elif step == \"summarize\":\n        totals = {}\n        for e in load(\"expenses.json\"):\n            totals[e[\"category\"]] = totals.get(e[\"category\"], 0) + e[\"cents\"]\n        dump(\"categories.json\", [{\"category\": c, \"cents\": n} for c, n in sorted(totals.items())])\n    elif step == \"check\":\n        limits = {k: cents(v) for k, v in load(\"budget.json\").items()}\n        dump(\"over.json\", [{\"category\": r[\"category\"], \"over_cents\": r[\"cents\"] - limits.get(r[\"category\"], 0)} for r in load(\"categories.json\") if r[\"cents\"] > limits.get(r[\"category\"], 0)])\n    elif step == \"manifest\":\n        files = [\"expenses.json\", \"categories.json\", \"over.json\"]\n        dump(\"manifest.json\", {\"sha256\": {f: hashlib.sha256(open(f, \"rb\").read()).hexdigest() for f in files}, \"expense_count\": len(load(\"expenses.json\"))})\n\n\nif __name__ == \"__main__\":\n    main(sys.argv[1])\n"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python budget.py parse"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python budget.py summarize"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python budget.py check"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python budget.py manifest"
+    }
+  }
+]

@@ -1,0 +1,34 @@
+schema_version: 1
+id: bugfix-csv-line
+version: '2.0'
+category: bug_fix
+description: 'Fix parse_line(line) in csvline.py. line is one CSV record without a line break. Fields
+  are separated
+
+  by commas. A field may be enclosed in double quotes; inside quotes, commas are literal and a doubled
+
+  quote ("") is one quote character. Return the fields as a list of strings, keeping surrounding spaces
+
+  of unquoted fields. An empty line returns a list with one empty string. Inputs are well formed. Keep
+
+  the CLI: python csvline.py reads one line from stdin and prints the JSON list. The module must be
+
+  safe to import. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- csvline.py
+cleanup: always

@@ -13,7 +13,8 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 
 def test_all_changed_contracts_have_new_versions_and_archived_bytes():
-    tasks=load_tasks();assert len(tasks)==12
+    from abl.models import select_task_set
+    identity,tasks=select_task_set('abl-core-2');assert len(tasks)==12
     for tid,(task,folder) in tasks.items():
         assert task.version=='2.0'
         old=ROOT/'corpus_history/2026-10-27'/tid

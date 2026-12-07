@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "csvline.py",
+      "content": "import json, sys\n\n\ndef parse_line(line):\n    fields, field, quoted, i = [], \"\", False, 0\n    while i < len(line):\n        ch = line[i]\n        if quoted:\n            if ch == '\"' and i + 1 < len(line) and line[i + 1] == '\"':\n                field += '\"'\n                i += 1\n            elif ch == '\"':\n                quoted = False\n            else:\n                field += ch\n        elif ch == '\"':\n            quoted = True\n        elif ch == \",\":\n            fields.append(field)\n            field = \"\"\n        else:\n            field += ch\n        i += 1\n    fields.append(field)\n    return fields\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(parse_line(sys.stdin.read().rstrip(\"\\n\"))))\n"
+    }
+  }
+]

@@ -22,7 +22,7 @@ from pydantic import Field
 
 from .comparison import _identity, outcome_kind
 from .engine import RunSession, charge_bound, may_have_been_charged
-from .models import Config, Strict, load_tasks, tree_hash, validate_run_id
+from .models import DEFAULT_TASK_SET, Config, Strict, select_task_set, tasks_for_manifest, tree_hash, validate_run_id
 from .presentation import _cost
 from .providers import first_request_reserve, request_reserve
 from .store import TERMINAL, Store
@@ -42,6 +42,7 @@ class BatchMember(Strict):
 class BatchSpec(Strict):
     schema_version: int = Field(default=1, ge=1, le=1)
     spend_cap_usd: float = Field(gt=0, le=100)
+    task_set: str = DEFAULT_TASK_SET
     tasks: list[str] = []
     repeats: int = Field(default=1, ge=1, le=20)
     runtime: str = Field(default='podman', pattern=r'^(auto|docker|podman)$')
@@ -93,14 +94,14 @@ def read_spec(path):
         raise ValueError('Cannot read batch file. Use a YAML mapping with spend_cap_usd and members; see examples/batch.yaml.') from None
 
 
-def plan(spec, tasks=None):
+def plan(spec):
     """Dry-run cost preview. No store, runtime or provider access."""
-    tasks = tasks or load_tasks()
+    task_set, tasks = select_task_set(spec.task_set)
     configs = member_configs(spec)
     chosen = spec.tasks or list(tasks)
     unknown = [t for t in chosen if t not in tasks]
     if unknown:
-        raise ValueError('Unknown task in batch: ' + ', '.join(unknown))
+        raise ValueError(f'Task not in task set {spec.task_set}: ' + ', '.join(unknown))
     schedule = chosen * spec.repeats
     members = []
     for member, config in zip(spec.members, configs):
@@ -131,8 +132,8 @@ def plan(spec, tasks=None):
         members.append(row)
     identity = [{'id': t, 'version': tasks[t][0].version, 'sha256': tree_hash(tasks[t][1])} for t in chosen]
     paid = any(c.runner == 'agent' for c in configs)
-    digest = hashlib.sha256(json.dumps({'spec': spec.model_dump(), 'tasks': identity}, sort_keys=True).encode()).hexdigest()
-    return {'plan_sha256': digest, 'spend_cap_usd': spec.spend_cap_usd if paid else 0.0,
+    digest = hashlib.sha256(json.dumps({'spec': spec.model_dump(), 'tasks': identity, 'task_set': task_set}, sort_keys=True).encode()).hexdigest()
+    return {'plan_sha256': digest, 'task_set': task_set, 'spend_cap_usd': spec.spend_cap_usd if paid else 0.0,
             'paid': paid, 'tasks': chosen, 'repeats': spec.repeats, 'scheduled_trials': len(schedule) * len(configs),
             'members': members, 'schedule_worst_case_usd': sum(m['schedule_worst_case_usd'] for m in members),
             'order': 'round-robin: each slot runs for every member before the next slot'}
@@ -165,8 +166,15 @@ def run_batch(root, spec, resume=None, retry_charged=False, observer=None):
 
 def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name):
     import fcntl, os
-    tasks = load_tasks()
     configs = member_configs(spec)
+    if resume:
+        saved = store.batch(resume)
+        if saved and 'task_set' not in saved['spec']:
+            raise ValueError('This batch predates task sets and cannot resume; start a new batch')
+        first = store.manifest(saved['members'][0]['run_id']) if saved and saved['members'] else None
+        task_set, tasks = tasks_for_manifest((first or {}).get('task_set'))
+    else:
+        task_set, tasks = select_task_set(spec.task_set)
     runtime = runtime_name(spec.runtime)
     bid = resume or uuid.uuid4().hex
     lock = os.fdopen(os.open(store.root / ('batch-' + bid + '.lock'), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), 'a+')
@@ -183,13 +191,13 @@ def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name
 
         def labelled(label):
             return (lambda event: observer(event | {'label': label})) if observer else None
-        sessions = [RunSession(store, c, runtime, tasks, labelled(m.label), budget_guard=guard)
+        sessions = [RunSession(store, c, runtime, tasks, labelled(m.label), budget_guard=guard, task_set=task_set)
                     for c, m in zip(configs, spec.members)]
         if resume:
             saved = store.batch(bid)
             if not saved:
                 raise ValueError('Batch not found')
-            if saved['spec'] != spec.model_dump():
+            if BatchSpec.model_validate(saved['spec']).model_dump() != spec.model_dump():
                 raise ValueError('Resume must use the saved batch specification')
             for session, member in zip(sessions, saved['members']):
                 session.open(member['run_id'])
@@ -374,7 +382,9 @@ def batch_summary(store, bid):
     cost = _cost_view([t for t in all_rows if t['status'] in TERMINAL])
     bound = spent_bound(store, bid)
     paid = any(m['runner'] == 'agent' for m in members)
+    first = store.manifest(batch['members'][0]['run_id']) if batch['members'] else None
     return {'id': bid, 'status': batch['status'], 'created_at': batch['created_at'],
+            'task_set': (first or {}).get('task_set'),
             'spend_cap_usd': batch['spec']['spend_cap_usd'] if paid else 0.0, 'paid': paid,
             'spend_bound_usd': bound, 'notes': batch['notes'], 'tasks': task_order,
             'members': members, 'comparison_groups': groups, **cost,

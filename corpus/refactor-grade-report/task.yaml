@@ -1,0 +1,35 @@
+schema_version: 1
+id: refactor-grade-report
+version: '2.0'
+category: refactor
+description: 'Refactor grades.py into parse_scores(text) and letter(score) while preserving behavior.
+  parse_scores
+
+  returns a list of objects with exactly name (string, stripped) and score (integer) in input order,
+
+  skipping blank lines and lines starting with "#"; each other line is "NAME,SCORE" split at the last
+
+  comma. letter returns "A" for 90 and above, "B" for 80-89, "C" for 70-79, "D" for 60-69 and "F"
+
+  otherwise. The CLI python grades.py FILE prints a JSON object mapping each name to its letter; a later
+
+  line for the same name replaces the earlier one. The CLI must call both helpers. Modules must import
+  without CLI side effects. Sort all JSON object keys in CLI output. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- grades.py
+cleanup: always

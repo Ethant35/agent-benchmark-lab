@@ -1,6 +1,7 @@
 """Real isolated grader acceptance; reference and mutant controls, no provider.
 Author: Ethan
 Run: uv run --frozen python tests/grader_v2_e2e.py --root .abl/grader-v2/acceptance
+Covers every task in the corpus (reference and unsolved) plus declared mutants.
 """
 import argparse
 import hashlib
@@ -105,6 +106,18 @@ def main():
     for tid in ['extraction-contacts','extraction-invoices']:
         execute(tid,'wrong-order','FAIL',answer_change(lambda a:a.reverse()))
         execute(tid,'alternate-json-format','PASS',answer_change(lambda a:None))
+    # Task set 3 calibration: declared mutants for every new task (tests/calibration_v3.json).
+    calibration=json.loads((Path(__file__).parent/'calibration_v3.json').read_text())
+    def declared(m):
+        def mutate(actions):
+            if 'shell' in m:
+                actions.append({'tool':'shell','arguments':{'command':m['shell']}});return
+            action=next(a for a in actions if a['tool']=='write_file' and a['arguments']['path']==m['file'])
+            assert m['old'] in action['arguments']['content'],(m['label'],'old text not found')
+            action['arguments']['content']=action['arguments']['content'].replace(m['old'],m['new'],1)
+        return mutate
+    for tid,mutants in calibration.items():
+        for m in mutants: execute(tid,m['label'],m['expected'],declared(m))
     print('All',len(results),'isolated cases matched expectations',flush=True)
 
 if __name__=='__main__':main()

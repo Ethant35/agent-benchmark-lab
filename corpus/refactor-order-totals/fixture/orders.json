@@ -1,0 +1,2 @@
+[{"id": "o-1", "discount_percent": 10, "items": [{"sku": "a", "qty": 3, "unit_cents": 199}]},
+ {"id": "o-2", "discount_percent": 15, "items": [{"sku": "b", "qty": 1, "unit_cents": 1001}, {"sku": "c", "qty": 2, "unit_cents": 5}]}]

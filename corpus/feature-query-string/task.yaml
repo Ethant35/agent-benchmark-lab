@@ -1,0 +1,32 @@
+schema_version: 1
+id: feature-query-string
+version: '2.0'
+category: feature
+description: 'Implement parse_query(query) and a CLI in query.py. Ignore one optional leading "?". Split
+  pairs on
+
+  "&"; a pair without "=" has an empty value; empty pairs are skipped. Percent-decode keys and values
+
+  as UTF-8 and treat "+" as a space. Return an object mapping each key to the list of its values in
+
+  order of appearance. CLI: python query.py QUERY prints the object as JSON. The module must be safe to
+
+  import. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- query.py
+cleanup: always

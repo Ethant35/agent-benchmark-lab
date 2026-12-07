@@ -1,0 +1,33 @@
+schema_version: 1
+id: navigation-env-vars
+version: '2.0'
+category: navigation
+description: 'Inspect settings.py and write env.json. Do not change settings.py. Write a JSON object with
+  exactly:
+
+  source ("settings.py"); variables, an array in source order with one object per environment variable
+
+  read, each with exactly name (string), default (the default string, or null when none is given) and
+
+  required (boolean: true only when a missing variable raises an error at import); and required, the
+
+  array of required variable names in source order. Claims must agree with each other. JSON object keys
+  must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- env.json
+cleanup: always

@@ -1,0 +1,33 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "gradebook.py",
+      "content": "import csv, hashlib, json, sys\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef dump(path, value):\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        handle.write(json.dumps(value) + \"\\n\")\n\n\ndef load(path):\n    with open(path, encoding=\"utf-8\") as handle:\n        return json.load(handle)\n\n\ndef main(step):\n    if step == \"parse\":\n        students = {}\n        with open(\"scores.csv\", newline=\"\", encoding=\"utf-8\") as handle:\n            for row in csv.DictReader(handle):\n                students.setdefault(row[\"name\"], []).append(int(row[\"score\"]))\n        dump(\"students.json\", [{\"name\": n, \"scores\": s} for n, s in students.items()])\n    elif step == \"average\":\n        dump(\"averages.json\", [{\"name\": s[\"name\"], \"average_tenths\": int((Decimal(sum(s[\"scores\"])) * 10 / len(s[\"scores\"])).quantize(Decimal(1), rounding=ROUND_HALF_UP))} for s in load(\"students.json\")])\n    elif step == \"rank\":\n        dump(\"ranking.json\", [a[\"name\"] for a in sorted(load(\"averages.json\"), key=lambda a: (-a[\"average_tenths\"], a[\"name\"]))])\n    elif step == \"manifest\":\n        files = [\"students.json\", \"averages.json\", \"ranking.json\"]\n        dump(\"manifest.json\", {\"sha256\": {f: hashlib.sha256(open(f, \"rb\").read()).hexdigest() for f in files}, \"student_count\": len(load(\"students.json\"))})\n\n\nif __name__ == \"__main__\":\n    main(sys.argv[1])\n"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python gradebook.py parse"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python gradebook.py average"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python gradebook.py rank"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python gradebook.py manifest"
+    }
+  }
+]

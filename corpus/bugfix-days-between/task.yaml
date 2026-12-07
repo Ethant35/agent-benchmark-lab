@@ -1,0 +1,30 @@
+schema_version: 1
+id: bugfix-days-between
+version: '2.0'
+category: bug_fix
+description: 'Fix days_between(start, end) in dates.py. start and end are ISO dates (YYYY-MM-DD). Return
+  the number
+
+  of calendar days from start through end, counting both ends, as an integer. When end is before start,
+
+  return 0. Keep the CLI: python dates.py START END prints the count. The module must be safe to
+
+  import. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- dates.py
+cleanup: always

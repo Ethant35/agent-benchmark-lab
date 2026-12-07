@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "orders.py",
+      "content": "import json, sys\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef line_total(item):\n    return item[\"qty\"] * item[\"unit_cents\"]\n\n\ndef order_total(order):\n    sub = sum(line_total(item) for item in order[\"items\"])\n    total = Decimal(sub) * (100 - order[\"discount_percent\"]) / 100\n    return int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))\n\n\nif __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        orders = json.load(handle)\n    print(json.dumps({order[\"id\"]: order_total(order) for order in orders}, sort_keys=True))\n"
+    }
+  }
+]

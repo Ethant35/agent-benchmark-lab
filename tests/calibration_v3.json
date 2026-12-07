@@ -1,0 +1,469 @@
+{
+  "bugfix-binary-search": [
+    {
+      "label": "returns-insertion-point",
+      "expected": "FAIL",
+      "file": "search.py",
+      "old": "return lo if lo < len(items) and items[lo] == target else -1",
+      "new": "return lo"
+    }
+  ],
+  "bugfix-roman": [
+    {
+      "label": "missing-iv",
+      "expected": "FAIL",
+      "file": "roman.py",
+      "old": " (4, \"IV\"),",
+      "new": ""
+    },
+    {
+      "label": "no-range-check",
+      "expected": "FAIL",
+      "file": "roman.py",
+      "old": "        raise ValueError(\"n must be in 1..3999\")",
+      "new": "        pass"
+    }
+  ],
+  "bugfix-csv-line": [
+    {
+      "label": "no-doubled-quote-escape",
+      "expected": "FAIL",
+      "file": "csvline.py",
+      "old": "            if ch == '\"' and i + 1 < len(line) and line[i + 1] == '\"':",
+      "new": "            if False:"
+    }
+  ],
+  "bugfix-days-between": [
+    {
+      "label": "reversed-is-positive",
+      "expected": "FAIL",
+      "file": "dates.py",
+      "old": "return max(0, (date.fromisoformat(end) - date.fromisoformat(start)).days + 1)",
+      "new": "return abs((date.fromisoformat(end) - date.fromisoformat(start)).days) + 1"
+    }
+  ],
+  "bugfix-word-wrap": [
+    {
+      "label": "strict-width",
+      "expected": "FAIL",
+      "file": "wrap.py",
+      "old": "len(line) + 1 + len(word) <= width",
+      "new": "len(line) + 1 + len(word) < width"
+    },
+    {
+      "label": "drops-last-line",
+      "expected": "FAIL",
+      "file": "wrap.py",
+      "old": "    if line:\n        lines.append(line)\n",
+      "new": ""
+    }
+  ],
+  "feature-duration": [
+    {
+      "label": "no-days",
+      "expected": "FAIL",
+      "file": "duration.py",
+      "old": "(\"d\", 86400), ",
+      "new": ""
+    },
+    {
+      "label": "accepts-bool",
+      "expected": "FAIL",
+      "file": "duration.py",
+      "old": "if type(seconds) is not int or seconds < 0:",
+      "new": "if not isinstance(seconds, int) or seconds < 0:"
+    }
+  ],
+  "feature-run-length": [
+    {
+      "label": "omits-count-one",
+      "expected": "FAIL",
+      "file": "rle.py",
+      "old": "f\"{len(list(group))}{ch}\"",
+      "new": "(lambda n: f\"{n}{ch}\" if n > 1 else ch)(len(list(group)))"
+    },
+    {
+      "label": "lenient-decode",
+      "expected": "FAIL",
+      "file": "rle.py",
+      "old": "    if not re.fullmatch(r\"(?:[1-9][0-9]*[^0-9])*\", code, re.S):\n        raise ValueError(\"malformed code\")\n",
+      "new": ""
+    }
+  ],
+  "feature-query-string": [
+    {
+      "label": "plus-not-space",
+      "expected": "FAIL",
+      "file": "query.py",
+      "old": "from urllib.parse import unquote_plus",
+      "new": "from urllib.parse import unquote as unquote_plus"
+    },
+    {
+      "label": "keeps-question-mark",
+      "expected": "FAIL",
+      "file": "query.py",
+      "old": "    if query.startswith(\"?\"):\n        query = query[1:]\n",
+      "new": ""
+    }
+  ],
+  "feature-inventory-report": [
+    {
+      "label": "inclusive-threshold",
+      "expected": "FAIL",
+      "file": "report.py",
+      "old": "i[\"quantity\"] < below",
+      "new": "i[\"quantity\"] <= below"
+    },
+    {
+      "label": "sort-by-sku-only",
+      "expected": "FAIL",
+      "file": "report.py",
+      "old": "key=lambda i: (i[\"quantity\"], i[\"sku\"])",
+      "new": "key=lambda i: i[\"sku\"]"
+    }
+  ],
+  "feature-template": [
+    {
+      "label": "unknown-becomes-empty",
+      "expected": "FAIL",
+      "file": "template.py",
+      "old": "if m.group(1) in values else m.group(0)",
+      "new": "if m.group(1) in values else \"\""
+    },
+    {
+      "label": "no-inner-spaces",
+      "expected": "FAIL",
+      "file": "template.py",
+      "old": "r\"\\{\\{\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\}\\}\"",
+      "new": "r\"\\{\\{([A-Za-z_][A-Za-z0-9_]*)\\}\\}\""
+    }
+  ],
+  "navigation-imports": [
+    {
+      "label": "trusts-stale-notes",
+      "expected": "FAIL",
+      "file": "imports.json",
+      "old": "\"services\",\n      \"utils\"\n    ],\n    \"services\"",
+      "new": "\"db\",\n      \"services\",\n      \"utils\"\n    ],\n    \"services\""
+    },
+    {
+      "label": "wrong-depth",
+      "expected": "FAIL",
+      "file": "imports.json",
+      "old": "\"depth\": 3",
+      "new": "\"depth\": 2"
+    },
+    {
+      "label": "changed-source",
+      "expected": "FAIL",
+      "shell": "printf '# edit\\n' >> app/config.py"
+    }
+  ],
+  "navigation-env-vars": [
+    {
+      "label": "getenv-without-default-required",
+      "expected": "FAIL",
+      "file": "env.json",
+      "old": "\"name\": \"CACHE_DIR\",\n      \"default\": null,\n      \"required\": false",
+      "new": "\"name\": \"CACHE_DIR\",\n      \"default\": null,\n      \"required\": true"
+    },
+    {
+      "label": "reordered-keys-valid",
+      "expected": "PASS",
+      "file": "env.json",
+      "old": "{\n  \"source\": \"settings.py\",",
+      "new": "{\n  \"source\"  :  \"settings.py\" ,"
+    }
+  ],
+  "navigation-cli-commands": [
+    {
+      "label": "missing-alias",
+      "expected": "FAIL",
+      "file": "commands.json",
+      "old": "\"aliases\": [\n        \"rm\"\n      ]",
+      "new": "\"aliases\": []"
+    },
+    {
+      "label": "optional-positional-as-option",
+      "expected": "FAIL",
+      "file": "commands.json",
+      "old": "\"positionals\": [\n        \"pattern\"\n      ],\n      \"options\": [\n        \"--limit\"\n      ]",
+      "new": "\"positionals\": [],\n      \"options\": [\n        \"--limit\",\n        \"pattern\"\n      ]"
+    }
+  ],
+  "navigation-error-codes": [
+    {
+      "label": "direct-subclasses-only",
+      "expected": "FAIL",
+      "file": "errors.json",
+      "old": "\"Conflict\",\n    \"Gone\",\n    \"Missing\",\n    \"NotFound\"",
+      "new": "\"Conflict\",\n    \"NotFound\""
+    },
+    {
+      "label": "string-code",
+      "expected": "FAIL",
+      "file": "errors.json",
+      "old": "\"Timeout\": 7",
+      "new": "\"Timeout\": \"7\""
+    }
+  ],
+  "refactor-grade-report": [
+    {
+      "label": "strict-a-boundary",
+      "expected": "FAIL",
+      "file": "grades.py",
+      "old": "((90, \"A\"),",
+      "new": "((91, \"A\"),"
+    },
+    {
+      "label": "unused-helpers",
+      "expected": "FAIL",
+      "file": "grades.py",
+      "old": "    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))",
+      "new": "    print(json.dumps({row[\"name\"]: (\"A\" if row[\"score\"] >= 90 else \"B\" if row[\"score\"] >= 80 else \"C\" if row[\"score\"] >= 70 else \"D\" if row[\"score\"] >= 60 else \"F\") for row in rows}, sort_keys=True))"
+    }
+  ],
+  "refactor-config-merge": [
+    {
+      "label": "shallow-merge",
+      "expected": "FAIL",
+      "file": "merge.py",
+      "old": "        if isinstance(result.get(key), dict) and isinstance(value, dict):\n            result[key] = merge(result[key], value)\n        else:\n            result[key] = value",
+      "new": "        result[key] = value"
+    },
+    {
+      "label": "mutates-input",
+      "expected": "FAIL",
+      "file": "merge.py",
+      "old": "    result = dict(base)",
+      "new": "    result = base"
+    }
+  ],
+  "refactor-log-summary": [
+    {
+      "label": "case-insensitive-level",
+      "expected": "FAIL",
+      "file": "logs.py",
+      "old": "    if len(parts) < 2 or parts[1] not in LEVELS:\n        return None\n    return {\"timestamp\": parts[0], \"level\": parts[1],",
+      "new": "    if len(parts) < 2 or parts[1].upper() not in LEVELS:\n        return None\n    return {\"timestamp\": parts[0], \"level\": parts[1].upper(),"
+    },
+    {
+      "label": "empty-error-dropped",
+      "expected": "FAIL",
+      "file": "logs.py",
+      "old": "        if entry[\"level\"] == \"ERROR\":",
+      "new": "        if entry[\"level\"] == \"ERROR\" and entry[\"message\"]:"
+    }
+  ],
+  "refactor-order-totals": [
+    {
+      "label": "floor-rounding",
+      "expected": "FAIL",
+      "file": "orders.py",
+      "old": "return int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+      "new": "return int(total)"
+    },
+    {
+      "label": "float-total",
+      "expected": "FAIL",
+      "file": "orders.py",
+      "old": "return int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+      "new": "return float(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))"
+    }
+  ],
+  "refactor-path-normalize": [
+    {
+      "label": "keeps-dotdot-at-root",
+      "expected": "FAIL",
+      "file": "paths.py",
+      "old": "            elif not absolute:\n                stack.append(\"..\")",
+      "new": "            else:\n                stack.append(\"..\")"
+    },
+    {
+      "label": "empty-relative-is-empty",
+      "expected": "FAIL",
+      "file": "paths.py",
+      "old": "\"/\".join(stack) or \".\"",
+      "new": "\"/\".join(stack)"
+    }
+  ],
+  "extraction-receipt": [
+    {
+      "label": "float-unit-price",
+      "expected": "FAIL",
+      "file": "receipt.json",
+      "old": "\"unit_cents\": 85,",
+      "new": "\"unit_cents\": 85.0,"
+    },
+    {
+      "label": "timestamp-not-date",
+      "expected": "FAIL",
+      "file": "receipt.json",
+      "old": "\"2026-11-03\"",
+      "new": "\"2026-11-03 14:22\""
+    },
+    {
+      "label": "compact-json-valid",
+      "expected": "PASS",
+      "shell": "python -c \"import json;d=json.load(open('receipt.json'));open('receipt.json','w').write(json.dumps(d,separators=(',',':')))\""
+    }
+  ],
+  "extraction-events": [
+    {
+      "label": "keeps-cancelled",
+      "expected": "FAIL",
+      "file": "events.json",
+      "old": "  {\n    \"date\": \"2026-04-01\"",
+      "new": "  {\n    \"date\": \"2026-03-10\",\n    \"title\": \"Parser workshop\",\n    \"room\": \"Lab 2\"\n  },\n  {\n    \"date\": \"2026-04-01\""
+    },
+    {
+      "label": "wrong-order",
+      "expected": "FAIL",
+      "shell": "python -c \"import json;d=json.load(open('events.json'));open('events.json','w').write(json.dumps(d[::-1]))\""
+    }
+  ],
+  "extraction-addresses": [
+    {
+      "label": "integer-zip",
+      "expected": "FAIL",
+      "file": "addresses.json",
+      "old": "\"zip\": \"08540\"",
+      "new": "\"zip\": 8540"
+    },
+    {
+      "label": "split-apartment",
+      "expected": "FAIL",
+      "file": "addresses.json",
+      "old": "\"99 Compiler Court, Apt 4\"",
+      "new": "\"99 Compiler Court\""
+    }
+  ],
+  "extraction-log-errors": [
+    {
+      "label": "includes-info-trap",
+      "expected": "FAIL",
+      "file": "errors.json",
+      "old": "[\n  {",
+      "new": "[\n  {\n    \"timestamp\": \"2026-11-05T09:59:58\",\n    \"code\": 500,\n    \"message\": \"is only text here\"\n  },\n  {"
+    },
+    {
+      "label": "string-code",
+      "expected": "FAIL",
+      "file": "errors.json",
+      "old": "\"code\": 404",
+      "new": "\"code\": \"404\""
+    }
+  ],
+  "extraction-citations": [
+    {
+      "label": "string-year",
+      "expected": "FAIL",
+      "file": "citations.json",
+      "old": "\"year\": 2021",
+      "new": "\"year\": \"2021\""
+    },
+    {
+      "label": "ampersand-author",
+      "expected": "FAIL",
+      "file": "citations.json",
+      "old": "\"Lee, K.\"",
+      "new": "\"& Lee, K.\""
+    },
+    {
+      "label": "trailing-period",
+      "expected": "FAIL",
+      "file": "citations.json",
+      "old": "\"Fast parsers\"",
+      "new": "\"Fast parsers.\""
+    }
+  ],
+  "multistep-gradebook": [
+    {
+      "label": "banker-rounding",
+      "expected": "FAIL",
+      "file": "gradebook.py",
+      "old": "rounding=ROUND_HALF_UP))} for s",
+      "new": "rounding=\"ROUND_HALF_EVEN\"))} for s"
+    },
+    {
+      "label": "ties-unsorted",
+      "expected": "FAIL",
+      "file": "gradebook.py",
+      "old": "key=lambda a: (-a[\"average_tenths\"], a[\"name\"])",
+      "new": "key=lambda a: -a[\"average_tenths\"]"
+    },
+    {
+      "label": "missing-saved-output",
+      "expected": "FAIL",
+      "shell": "rm ranking.json"
+    },
+    {
+      "label": "saved-output-only",
+      "expected": "FAIL",
+      "shell": "printf 'pass\\n' > gradebook.py"
+    }
+  ],
+  "multistep-inventory-sync": [
+    {
+      "label": "clamps-negative",
+      "expected": "FAIL",
+      "file": "sync.py",
+      "old": "stock.get(move[\"sku\"], 0) + int(move[\"delta\"])",
+      "new": "max(0, stock.get(move[\"sku\"], 0) + int(move[\"delta\"]))"
+    },
+    {
+      "label": "inclusive-threshold",
+      "expected": "FAIL",
+      "file": "sync.py",
+      "old": "r[\"quantity\"] < 5",
+      "new": "r[\"quantity\"] <= 5"
+    },
+    {
+      "label": "stale-manifest-digest",
+      "expected": "FAIL",
+      "shell": "printf '[]\\n' > low.json"
+    }
+  ],
+  "multistep-word-freq": [
+    {
+      "label": "unicode-words",
+      "expected": "FAIL",
+      "file": "wordfreq.py",
+      "old": "re.findall(r\"[a-z0-9]+\", doc.read().lower())",
+      "new": "re.findall(r\"\\w+\", doc.read().lower())"
+    },
+    {
+      "label": "tie-order",
+      "expected": "FAIL",
+      "file": "wordfreq.py",
+      "old": "key=lambda x: (-x[1], x[0])",
+      "new": "key=lambda x: -x[1]"
+    },
+    {
+      "label": "missing-saved-output",
+      "expected": "FAIL",
+      "shell": "rm top.json"
+    }
+  ],
+  "multistep-budget": [
+    {
+      "label": "float-cents",
+      "expected": "FAIL",
+      "file": "budget.py",
+      "old": "    return int(Decimal(text.strip()) * 100)",
+      "new": "    return float(Decimal(text.strip()) * 100)"
+    },
+    {
+      "label": "unbudgeted-ignored",
+      "expected": "FAIL",
+      "file": "budget.py",
+      "old": "if r[\"cents\"] > limits.get(r[\"category\"], 0)]",
+      "new": "if r[\"category\"] in limits and r[\"cents\"] > limits[r[\"category\"]]]"
+    },
+    {
+      "label": "saved-output-only",
+      "expected": "FAIL",
+      "shell": "printf 'pass\\n' > budget.py"
+    }
+  ]
+}

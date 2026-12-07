@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "tool.py"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "commands.json",
+      "content": "{\n  \"source\": \"tool.py\",\n  \"commands\": [\n    {\n      \"name\": \"add\",\n      \"aliases\": [],\n      \"positionals\": [\n        \"name\"\n      ],\n      \"options\": [\n        \"--tag\"\n      ]\n    },\n    {\n      \"name\": \"remove\",\n      \"aliases\": [\n        \"rm\"\n      ],\n      \"positionals\": [\n        \"name\"\n      ],\n      \"options\": [\n        \"--force\"\n      ]\n    },\n    {\n      \"name\": \"list\",\n      \"aliases\": [],\n      \"positionals\": [\n        \"pattern\"\n      ],\n      \"options\": [\n        \"--limit\"\n      ]\n    }\n  ]\n}\n"
+    }
+  }
+]

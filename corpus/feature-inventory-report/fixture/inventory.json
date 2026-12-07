@@ -1,0 +1,4 @@
+[{"sku": "B-2", "name": "Bolt", "category": "hardware", "quantity": 3},
+ {"sku": "N-1", "name": "Nut", "category": "hardware", "quantity": 12},
+ {"sku": "T-9", "name": "Tape", "category": "office", "quantity": 0},
+ {"sku": "A-1", "name": "Anchor", "category": "hardware", "quantity": 3}]

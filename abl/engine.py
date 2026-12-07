@@ -7,7 +7,7 @@ from pathlib import Path
 import signal
 import time
 import uuid
-from .models import Config, load_tasks, tree_hash, validate_run_id
+from .models import Config, load_tasks, select_task_set, tasks_for_manifest, tree_hash, validate_run_id
 from .store import Store, now
 from .isolation import Sandbox, runtime_name, BoundaryError, TrialTimeout, TrialCancelled, OutputLimit, ArtifactLimit
 from .providers import CompatibleProvider, initial_messages, ProviderError, Unsupported, CredentialsMissing, BudgetExceeded
@@ -315,7 +315,7 @@ class RunSession:
         self.store=store; self.config=config; self.runtime=runtime; self.tasks=tasks
         self.observer=observer; self.budget_guard=budget_guard
         self.chosen=config.tasks or list(tasks)
-        if any(t not in tasks for t in self.chosen): raise ValueError('Unknown task ID')
+        if any(t not in tasks for t in self.chosen): raise ValueError('Unknown task ID for this task set')
         self.manifest=corpus_manifest(tasks,self.chosen,image_identity(runtime,config.image),task_set)
         self.schedule=list(enumerate(self.chosen*config.repeats))
         self.rid=None; self.lock=None
@@ -386,8 +386,14 @@ class RunSession:
 
 
 def _run_locked(root,config,resume=None,observer=None):
-    store=Store(root); runtime=runtime_name(config.runtime); tasks=load_tasks()
-    session=RunSession(store,config,runtime,tasks,observer)
+    store=Store(root); runtime=runtime_name(config.runtime)
+    if resume:
+        # A resumed run keeps the task set it started with; legacy runs have none.
+        saved=store.manifest(resume)
+        task_set,tasks=tasks_for_manifest(saved.get('task_set') if saved else None)
+    else:
+        task_set,tasks=select_task_set()
+    session=RunSession(store,config,runtime,tasks,observer,task_set=task_set)
     rid=session.open(resume)
     try:
         if observer: observer({'kind':'run_started','run_id':rid})

@@ -1,0 +1,31 @@
+schema_version: 1
+id: bugfix-binary-search
+version: '2.0'
+category: bug_fix
+description: 'Fix find_first(items, target) in search.py. items is a list of integers in ascending order
+  and may
+
+  contain duplicates. Return the index (integer) of the first occurrence of target, or -1 when target
+
+  is absent, including for an empty list. Keep the CLI: python search.py reads a JSON object with items
+
+  and target from stdin and prints the index. The module must be safe to import. JSON object keys must
+  be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- search.py
+cleanup: always

@@ -1,0 +1,31 @@
+schema_version: 1
+id: extraction-log-errors
+version: '2.0'
+category: extraction
+description: 'Extract server.log into errors.json, a JSON array in log order with one object per line
+  whose level is
+
+  ERROR, each with exactly timestamp (ISO "YYYY-MM-DDTHH:MM:SS"), code (integer) and message (the rest
+  of
+
+  the line). Ignore other levels, even when their message text contains the word ERROR. Extract the supplied
+  document only; general extractor software is not required. The verifier accepts any JSON whitespace.
+  JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- errors.json
+cleanup: always

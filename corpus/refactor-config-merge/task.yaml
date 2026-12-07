@@ -1,0 +1,33 @@
+schema_version: 1
+id: refactor-config-merge
+version: '2.0'
+category: refactor
+description: 'Refactor merge.py into load(path) and merge(base, override) while preserving behavior. load
+  returns the
+
+  parsed JSON object from a file. merge returns a new object: keys from both, where a key present in
+
+  both whose values are both objects is merged recursively, and otherwise the override value wins
+
+  (arrays are replaced, not concatenated). merge must not modify its inputs. The CLI python merge.py
+
+  BASE OVERRIDE prints the merged object as JSON. The CLI must call both helpers. Modules must import
+  without CLI side effects. Sort all JSON object keys in CLI output. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- merge.py
+cleanup: always

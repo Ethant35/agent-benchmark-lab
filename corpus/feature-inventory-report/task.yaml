@@ -1,0 +1,34 @@
+schema_version: 1
+id: feature-inventory-report
+version: '2.0'
+category: feature
+description: 'Implement low_stock(items, below, category=None) and a CLI in report.py. items is a list
+  of objects
+
+  with sku (string), name, category (string) and quantity (integer). Return objects with exactly sku and
+
+  quantity for items whose quantity is strictly less than below, restricted to the exact category when
+
+  one is given, sorted by quantity and then sku. CLI: python report.py FILE --below N [--category C]
+
+  reads a JSON array from FILE and prints the result as a JSON array. The module must be safe to
+
+  import. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- report.py
+cleanup: always

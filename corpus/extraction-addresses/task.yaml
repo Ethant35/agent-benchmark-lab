@@ -1,0 +1,29 @@
+schema_version: 1
+id: extraction-addresses
+version: '2.0'
+category: extraction
+description: 'Extract addresses.txt into addresses.json, a JSON array in file order with one object per
+  address
+
+  block, each with exactly name, street, city, state and zip. All values are strings; keep leading zeros
+
+  in zip codes. Extract the supplied document only; general extractor software is not required. The verifier
+  accepts any JSON whitespace. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- addresses.json
+cleanup: always

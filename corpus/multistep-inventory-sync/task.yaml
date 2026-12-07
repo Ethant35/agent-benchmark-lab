@@ -1,0 +1,48 @@
+schema_version: 1
+id: multistep-inventory-sync
+version: '2.0'
+category: multistep
+description: 'Implement sync.py with dependent load, apply, report and manifest steps; run them in that
+  order. load
+
+  reads stock.csv (columns sku,quantity) and writes stock.json, a JSON array of objects with exactly sku
+
+  and quantity in input order. apply reads stock.json and moves.csv (columns sku,delta; integer deltas,
+
+  possibly negative) and writes updated.json, a JSON array of objects with exactly sku and quantity: the
+
+  stock skus in stock order, then skus that appear only in moves in order of first appearance (starting
+
+  from 0). Quantities may become negative. report reads updated.json and writes low.json, the array of
+
+  skus whose quantity is below 5, sorted ascending. manifest writes manifest.json, an object with exactly
+
+  sha256 (mapping stock.json, updated.json and low.json to the lowercase hex SHA-256 of their exact
+
+  bytes) and move_count (number of rows in moves.csv). Leave all required output files present. The verifier
+  checks saved outputs before rerunning the commands on other inputs, including empty input. Execution
+  history itself is not graded; the implemented dependency chain and output artifacts are graded. All
+  counts and cent or tenth values must be JSON integers, not floats or booleans. JSON object keys must
+  be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- sync.py
+- stock.json
+- updated.json
+- low.json
+- manifest.json
+cleanup: always
