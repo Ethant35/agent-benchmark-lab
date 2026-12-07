@@ -18,10 +18,11 @@ from abl.store import Store
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,required=True)
-    parser.add_argument('--only',default='');args=parser.parse_args()
+    parser.add_argument('--only',default='');parser.add_argument('--runtime',default='podman',choices=['podman','docker'])
+    args=parser.parse_args()
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
-    store=Store(root/'results');tasks=load_tasks();config=Config(runtime='podman')
-    image=image_identity('podman',config.image);results=[]
+    store=Store(root/'results');tasks=load_tasks();config=Config(runtime=args.runtime)
+    image=image_identity(args.runtime,config.image);results=[]
     def stop(signum,frame):raise KeyboardInterrupt()
     signal.signal(signal.SIGTERM,stop)
     def execute(tid,label,expected,mutation=None,mode='success'):
@@ -34,7 +35,7 @@ def main():
         cfg=config.model_copy(update={'reference_mode':mode});rid=uuid.uuid4().hex
         manifest=corpus_manifest({tid:(task,folder)},[tid],image)
         store.create_run(rid,cfg.model_dump(),manifest)
-        execution=Execution(store,rid,0,task,folder,cfg,'podman');execution.box.image=image
+        execution=Execution(store,rid,0,task,folder,cfg,args.runtime);execution.box.image=image
         execution.t['corpus_hash']=manifest_hash(manifest)
         record=execution.execute();store.state(rid,'COMPLETED')
         result={'task':tid,'case':label,'expected':expected,'status':record['status'],'trial_id':record['id'],

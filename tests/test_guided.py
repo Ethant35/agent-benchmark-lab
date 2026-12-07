@@ -1,3 +1,4 @@
+import pytest
 """Consent/config tests never send a provider request. Author: Ethan."""
 import json
 import os
@@ -96,6 +97,60 @@ def test_check_missing_image_returns_failure(monkeypatch):
     result=runner.invoke(app,['check'])
     assert result.exit_code==2
     assert 'podman pull docker.io/library/python:3.12-slim' in result.output
+
+def test_check_docker_recovery_is_actionable_and_readonly(monkeypatch):
+    from abl import guided
+    from abl.isolation import BoundaryError
+    def unavailable(runtime): raise BoundaryError('not ready')
+    monkeypatch.setattr(guided, 'runtime_name', unavailable)
+    monkeypatch.setattr(guided.shutil, 'which', lambda name: None)
+    missing = runner.invoke(app, ['check', '--runtime', 'docker'])
+    assert missing.exit_code == 2 and 'brew install docker colima' in missing.output
+    assert 'podman' not in missing.output
+    monkeypatch.setattr(guided.shutil, 'which', lambda name: '/bin/' + name)
+    stopped = runner.invoke(app, ['check', '--runtime', 'docker'])
+    assert 'docker context ls' in stopped.output and 'do not reset or delete' in stopped.output
+    both = runner.invoke(app, ['check', '--runtime', 'auto'])
+    assert 'podman machine list' in both.output and 'docker context ls' in both.output
+
+
+def test_check_docker_image_recovery_and_userns_status(monkeypatch):
+    from abl import guided
+    from types import SimpleNamespace
+    monkeypatch.setattr(guided, 'runtime_name', lambda name: 'docker')
+    calls = []
+    def fake(args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(returncode=1, stdout='')
+    monkeypatch.setattr(guided.subprocess, 'run', fake)
+    result = runner.invoke(app, ['check', '--runtime', 'docker'])
+    assert result.exit_code == 2
+    assert 'remapping: enabled' in result.output
+    assert 'docker pull docker.io/library/python:3.12-slim' in result.output
+    assert 'docker-credential-desktop' in result.output and 'DOCKER_CONFIG=' in result.output
+    assert all(a[:2] == ['docker', 'image'] for a in calls), 'check must only inspect'
+
+
+def test_docker_without_userns_is_refused_with_steps(monkeypatch):
+    from abl import guided, isolation
+    from types import SimpleNamespace
+    monkeypatch.setattr(isolation.shutil, 'which', lambda name: '/bin/' + name)
+    info = {'docker': b'["name=seccomp,profile=builtin","name=cgroupns"]'}
+    def fake(args, **kwargs):
+        if args[0] == 'podman': return SimpleNamespace(returncode=125, stdout=b'')
+        return SimpleNamespace(returncode=0, stdout=info['docker'])
+    monkeypatch.setattr(isolation.subprocess, 'run', fake)
+    with pytest.raises(isolation.BoundaryError, match='user-namespace'):
+        isolation.runtime_name('docker')
+    with pytest.raises(isolation.BoundaryError, match='user-namespace'):
+        isolation.runtime_name('auto')
+    result = runner.invoke(app, ['check', '--runtime', 'docker'])
+    assert result.exit_code == 2
+    assert 'userns-remap: default' in result.output and 'containerd-snapshotter: false' in result.output
+    for marker in (b'["name=userns"]', b'["name=rootless"]'):
+        info['docker'] = marker
+        assert isolation.runtime_name('docker') == 'docker' == isolation.runtime_name('auto')
+
 
 def test_workspace_commands_preserve_spaces_and_identity(tmp_path):
     import shlex

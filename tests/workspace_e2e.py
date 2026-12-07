@@ -11,6 +11,7 @@ import subprocess
 parser=argparse.ArgumentParser()
 parser.add_argument('--root',type=Path,required=True)
 parser.add_argument('--cli',type=Path,required=True)
+parser.add_argument('--runtime',default='auto',choices=['auto','podman','docker'])
 args=parser.parse_args()
 root=args.root.resolve(); source=Path(__file__).resolve().parents[1]
 if root.exists(): raise SystemExit('Use a fresh evidence root')
@@ -33,7 +34,7 @@ print(json.dumps({'quota_probe':True,'bytes':stats.f_blocks*stats.f_frsize,'inod
 '''
 reference.write_text(json.dumps([{'tool':'shell','arguments':{'command':'python -c '+shlex.quote(probe)}},*original]))
 data=root/'data'
-result=subprocess.run([str(args.cli.resolve()),'run','--root',str(data),'--task','bugfix-rounding'],
+result=subprocess.run([str(args.cli.resolve()),'run','--root',str(data),'--task','bugfix-rounding','--runtime',args.runtime],
                       cwd=copy,env=dict(os.environ,PYTHONPATH=str(copy)),capture_output=True,text=True,timeout=120)
 (root/'cli.log').write_text(result.stdout+result.stderr)
 with sqlite3.connect(data/'results.sqlite3') as db:

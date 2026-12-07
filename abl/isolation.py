@@ -22,14 +22,29 @@ RETAIN_LIMIT = 200_000
 ARTIFACT_LIMIT = 64_000_000
 
 
+USERNS_REQUIRED=('Docker engine runs containers without user-namespace remapping. Enable userns-remap '
+    '(or use rootless Docker) so container root maps to an unprivileged user, as with rootless Podman. See docs/DOCKER.md.')
+
+
+def docker_remapped(info_output):
+    """True when the Docker daemon reports user-namespace remapping or rootless mode."""
+    return b'name=userns' in info_output or b'name=rootless' in info_output
+
+
 def runtime_name(preferred='auto'):
+    problem='No working Docker or Podman engine. Install/start one; host execution is forbidden.'
     for name in (['podman','docker'] if preferred=='auto' else [preferred]):
         if shutil.which(name):
             try:
-                p=subprocess.run([name,'info'],capture_output=True,timeout=15)
-                if p.returncode==0: return name
+                args=[name,'info','--format','{{json .SecurityOptions}}'] if name=='docker' else [name,'info']
+                p=subprocess.run(args,capture_output=True,timeout=15)
+                if p.returncode==0:
+                    # Qualified isolation requires container root to be unprivileged in the VM.
+                    if name=='docker' and not docker_remapped(p.stdout):
+                        problem=USERNS_REQUIRED; continue
+                    return name
             except subprocess.TimeoutExpired: pass
-    raise BoundaryError('No working Docker or Podman engine. Install/start one; host execution is forbidden.')
+    raise BoundaryError(problem)
 
 
 def archive_tree(path, prefix=''):
@@ -84,8 +99,11 @@ class Sandbox:
         # and verification. It has a separate PID namespace and no agent commands.
         self.raw(['run','-d',*self.flags(self.keeper_name,'0:0'),self.image,'sleep','infinity'])
         # Setup runs trusted commands only; agent execution always uses unprivileged UID.
+        # Docker copies the mount point's mode (755) onto an empty named volume on first
+        # mount, overriding the tmpfs mode option; restore 0777 so UID 65534 can create
+        # files. Rootless Podman already reports 777 and forbids the chmod, so skip it there.
         self.raw(['run','--rm','-i',*self.flags(self.name+'-setup','0:0'),self.image,'sh','-c',
-            'tar --no-same-owner -xf - -C /workspace && find /workspace -mindepth 1 -exec chmod a+rwX {} +'],input=archive_tree(fixture))
+            'tar --no-same-owner -xf - -C /workspace && { [ "$(stat -c %a /workspace)" = 777 ] || chmod 0777 /workspace; } && find /workspace -mindepth 1 -exec chmod a+rwX {} +'],input=archive_tree(fixture))
         self.check()
         self.raw(['run','-d',*self.flags(self.name),self.image,'sleep','infinity'])
     @staticmethod

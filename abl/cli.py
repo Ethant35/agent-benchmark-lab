@@ -75,6 +75,7 @@ def validate(config:Annotated[Path|None,typer.Option('--config')]=None):
 def run(root:Root=Path('.abl'),config:Annotated[Path|None,typer.Option('--config')]=None,
         task:Annotated[list[str]|None,typer.Option('--task')]=None,
         repeats:Annotated[int|None,typer.Option('--repeats')]=None,
+        runtime:Annotated[str|None,typer.Option('--runtime',help='podman, docker or auto; overrides the config')]=None,
         resume:Annotated[str|None,typer.Option('--resume')]=None):
     if resume is not None:
         try: validate_run_id(resume)
@@ -87,6 +88,9 @@ def run(root:Root=Path('.abl'),config:Annotated[Path|None,typer.Option('--config
     data=c.model_dump()
     if task: data['tasks']=task
     if repeats is not None: data['repeats']=repeats
+    if runtime is not None:
+        if resume is not None: raise typer.BadParameter('A resumed run keeps its saved runtime')
+        data['runtime']=runtime
     c=Config.model_validate(data)
     try:
         rid=run_suite(root,c,resume)
