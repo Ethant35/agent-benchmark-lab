@@ -20,8 +20,8 @@ a=parser.parse_args(); root=Path(a.root).resolve(); root.mkdir(parents=True,exis
 cli=a.cli; evidence={}; commands=[]
 os.environ['ABL_ISOLATION_SECRET']='host-only-test-marker'
 
-def command(args,expect=0):
-    p=subprocess.run([cli,*args],capture_output=True,text=True,timeout=240)
+def command(args,expect=0,timeout=240):
+    p=subprocess.run([cli,*args],capture_output=True,text=True,timeout=timeout)
     commands.append({'argv':['abl',*args],'exit_code':p.returncode,'stdout':p.stdout,'stderr':p.stderr})
     if expect is not None: assert p.returncode==expect,(args,p.returncode,p.stdout,p.stderr)
     return p
@@ -40,8 +40,8 @@ def rows(rid=None):
     result=[json.loads(x[0]) for x in db.execute('select data from trials order by rowid')]; db.close()
     return [r for r in result if rid is None or r['run_id']==rid]
 
-def run(name,expect=0,**data):
-    p=command(['run','--root',str(root),'--config',config(name,**data)],expect)
+def run(name,expect=0,timeout=240,**data):
+    p=command(['run','--root',str(root),'--config',config(name,**data)],expect,timeout)
     rid=json.loads(p.stdout.splitlines()[0])['run_id']; return rid,rows(rid)
 
 def active(name,**data):
@@ -60,9 +60,11 @@ try:
     command(['doctor']); command(['init','--root',str(root)])
     assert (root/'config.yaml').is_file()
     passed('BL-01','Installed CLI doctor and workspace initialization succeed; clean wheel installation recorded separately.')
-    v=json.loads(command(['validate']).stdout); assert v['tasks']==12 and len(v['categories'])==6
-    command(['tasks','list']); command(['tasks','inspect','bugfix-rounding'])
-    passed('BL-02','Public CLI validates all 12 task schemas and six categories.')
+    v=json.loads(command(['validate']).stdout); total=v['tasks']
+    assert total==v['task_set']['tasks']==40 and len(v['categories'])==6
+    listed=json.loads(command(['tasks','list']).stdout); command(['tasks','inspect','bugfix-rounding'])
+    per_category={c:sum(t['category']==c for t in listed) for c in v['categories']}
+    passed('BL-02',f"Public CLI validates all {total} task schemas in {v['task_set']['id']} across six categories.")
     rid,success=run('success',tasks=['bugfix-rounding']); assert success[0]['status']=='PASS' and success[0]['verifier']['exit_code']==0
     passed('BL-03',f'Real verifier passes repaired rounding task: {rid}')
     rid,failed=run('fail',expect=1,tasks=['bugfix-rounding'],reference_mode='fail')
@@ -72,9 +74,9 @@ try:
     for field in ('id','environment_id','artifact_dir'): assert len({t[field] for t in fresh})==3
     assert len({t['fixture_hash'] for t in fresh})==1 and all(Path(t['artifact_dir'],'agent/workspace.tar').exists() for t in fresh)
     passed('BL-05',f'Three distinct trial/container/artifact IDs, identical fixture hash: {rid}')
-    rid,suite=run('full-suite'); assert len(suite)==12 and all(t['status']=='PASS' for t in suite)
-    assert all(sum(t['category']==c for t in suite)==2 for c in {t['category'] for t in suite})
-    passed('BL-06',f'All 12 independent task-specific container verifiers pass: {rid}')
+    rid,suite=run('full-suite',timeout=2400); assert len(suite)==total and all(t['status']=='PASS' for t in suite)
+    assert {c:sum(t['category']==c for t in suite) for c in per_category}==per_category
+    passed('BL-06',f'All {total} independent task-specific container verifiers pass: {rid}')
     rid,timed=run('timeout',expect=1,tasks=['bugfix-rounding'],reference_mode='timeout',runtime_seconds=6)
     assert timed[0]['status']=='TIMEOUT' and timed[0]['timed_out'] and not timed[0]['cleanup_errors']
     passed('BL-07',f'Nonterminating command stopped; TIMEOUT persisted: {rid}')
@@ -126,7 +128,7 @@ try:
     assert summary['total_spend_usd']==0 and summary['mean_tokens'] is None
     passed('BL-15','Independent calculations match CLI completion/time/timeout/tool/cost aggregates including failed and timed-out attempts.')
     command(['report',str(root/'report.html'),'--root',str(root)]); assert 'Agent Benchmark Lab' in (root/'report.html').read_text()
-    passed('BL-18','Complete 12-task clean suite passed; comparison and report generated.')
+    passed('BL-18',f'Complete {total}-task clean suite passed; comparison and report generated.')
     for i in range(19,23): evidence[f'BL-{i}']={'status':'BLOCKED_EXTERNAL','detail':'Live model integration unverified. No authorized OpenRouter credential available.'}
     engine=json.loads(command(['doctor']).stdout)['runtime']
     containers=subprocess.check_output([engine,'ps','-a','--format','{{.Names}}'],text=True)

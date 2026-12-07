@@ -6,7 +6,7 @@ type Cell = { slots: number; slot_states: Record<string, number>; attempts: numb
 type Member = { member: number; label: string; run_id: string; run_status: string | null; runner: string | null; provider: string | null; model: string | null; scheduled_slots: number; slot_states: Record<string, number>; attempts: number; passes: number; cost_usd: number | null; known_cost_subtotal_usd: number | null; unknown_cost_attempts: number; cells: Record<string, Cell> };
 type GroupRow = { label: string; attempts: number; passes: number; pass_rate: number | null; cost_usd: number | null; unverified_attempts_excluded?: number };
 type Group = { runner: string; members: string[]; comparable_tasks: string[]; excluded_tasks: Record<string, string>; results: GroupRow[]; costs_comparable: boolean };
-type Batch = { id: string; status: string; created_at: string; paid: boolean; spend_cap_usd: number; spend_bound_usd: number | null; cost_usd: number | null; known_cost_subtotal_usd: number | null; unknown_cost_attempts: number; notes: { stopped_members?: Record<string, string>; held_slots?: number }; tasks: string[]; members: Member[]; comparison_groups: Group[]; basis: string; uncertainty: string };
+type Batch = { id: string; status: string; task_set?: { id: string; version: string; tasks: number } | null; created_at: string; paid: boolean; spend_cap_usd: number; spend_bound_usd: number | null; cost_usd: number | null; known_cost_subtotal_usd: number | null; unknown_cost_attempts: number; notes: { stopped_members?: Record<string, string>; held_slots?: number }; tasks: string[]; members: Member[]; comparison_groups: Group[]; basis: string; uncertainty: string };
 
 const money = (value: number | null | undefined) => value == null ? 'Unknown' : `$${value.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 6 })}`;
 const words = (value: string) => value.replaceAll('_', ' ');
@@ -57,6 +57,7 @@ export default function Batches({ refresh, onEvidence }: { refresh: number; onEv
     {data && <>
       <dl className="batch-stats" data-testid="batch-stats">
         <div><dt>Status</dt><dd>{data.status}</dd></div>
+        <div><dt>Task set</dt><dd>{data.task_set ? `${data.task_set.id} v${data.task_set.version}` : 'Legacy (unlabeled)'}</dd></div>
         <div><dt>Shared cap</dt><dd>{data.paid ? money(data.spend_cap_usd) : '$0 · reference only'}</dd></div>
         <div><dt>Total cost</dt><dd>{data.cost_usd != null ? money(data.cost_usd) : `Unknown · known ${money(data.known_cost_subtotal_usd)}`}</dd></div>
         {data.paid && <div><dt>Counted against cap</dt><dd>{data.spend_bound_usd == null ? 'No finite bound' : money(data.spend_bound_usd)}</dd></div>}
