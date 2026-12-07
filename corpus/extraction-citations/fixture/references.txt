@@ -1,0 +1,3 @@
+Smith, J., & Lee, K. (2019). Learning to rank tools. Journal of Agents, 4(2), 1-10.
+Garcia, M. (2021). Fast parsers. Proceedings of Parsing.
+Nguyen, T., Patel, R., & Okafor, C. (2020). On benchmarks for agents: A review. Systems Review, 9, 33-40.

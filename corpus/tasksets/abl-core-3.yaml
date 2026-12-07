@@ -1,0 +1,46 @@
+# Author: Ethan. Twelve abl-core-2 tasks (unchanged bytes) plus 28 new tasks.
+schema_version: 1
+id: abl-core-3
+version: '3'
+description: Forty tasks across six categories, grader v2 contracts.
+tasks:
+- bugfix-interval-merge
+- bugfix-rounding
+- bugfix-binary-search
+- bugfix-csv-line
+- bugfix-days-between
+- bugfix-roman
+- bugfix-word-wrap
+- feature-order-filter
+- feature-slugify
+- feature-duration
+- feature-inventory-report
+- feature-query-string
+- feature-run-length
+- feature-template
+- navigation-config
+- navigation-routes
+- navigation-cli-commands
+- navigation-env-vars
+- navigation-error-codes
+- navigation-imports
+- refactor-csv-summary
+- refactor-text-stats
+- refactor-config-merge
+- refactor-grade-report
+- refactor-log-summary
+- refactor-order-totals
+- refactor-path-normalize
+- extraction-contacts
+- extraction-invoices
+- extraction-addresses
+- extraction-citations
+- extraction-events
+- extraction-log-errors
+- extraction-receipt
+- multistep-document-index
+- multistep-ledger
+- multistep-budget
+- multistep-gradebook
+- multistep-inventory-sync
+- multistep-word-freq

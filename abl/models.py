@@ -109,6 +109,59 @@ def load_tasks(root=None):
         raise ValueError('No tasks found')
     return result
 
+DEFAULT_TASK_SET = 'abl-core-3'
+
+
+class TaskSet(Strict):
+    schema_version: Literal[1]
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]+$")
+    version: str = Field(pattern=r"^[0-9]+(\.[0-9]+)*$")
+    description: str
+    tasks: list[str] = Field(min_length=1)
+
+
+def load_task_sets(root=None):
+    """Versioned task sets: named, ordered lists of task bundles in corpus/tasksets/."""
+    root = root or corpus_root()
+    sets = {}
+    for path in sorted((root/'tasksets').glob('*.yaml')):
+        ts = TaskSet.model_validate(yaml.safe_load(path.read_text()))
+        if ts.id != path.stem or ts.id in sets:
+            raise ValueError(f'Duplicate or mismatched task set ID: {ts.id}')
+        if len(set(ts.tasks)) != len(ts.tasks):
+            raise ValueError(f'Task set {ts.id} lists a task twice')
+        sets[ts.id] = ts
+    return sets
+
+
+def task_set_identity(ts, tasks):
+    """Identity of a set: its name, version and the exact bytes of every task in order."""
+    entries = [[tid, tasks[tid][0].version, tree_hash(tasks[tid][1])] for tid in ts.tasks]
+    digest = hashlib.sha256(json.dumps(entries).encode()).hexdigest()
+    return {'id': ts.id, 'version': ts.version, 'tasks': len(ts.tasks), 'sha256': digest}
+
+
+def select_task_set(name=None, root=None):
+    """Return (identity, ordered task subset) for a named or default task set."""
+    tasks = load_tasks(root)
+    sets = load_task_sets(root)
+    name = name or DEFAULT_TASK_SET
+    if name not in sets:
+        raise ValueError(f'Unknown task set: {name}. Available: {", ".join(sorted(sets))}')
+    ts = sets[name]
+    missing = [t for t in ts.tasks if t not in tasks]
+    if missing:
+        raise ValueError(f'Task set {name} names missing tasks: {", ".join(missing)}')
+    return task_set_identity(ts, tasks), {tid: tasks[tid] for tid in ts.tasks}
+
+
+def tasks_for_manifest(saved_set, root=None):
+    """Tasks for resuming a saved run: its own task set, or every task for legacy manifests."""
+    if saved_set is None:
+        return None, load_tasks(root)
+    return select_task_set(saved_set.get('id'), root)
+
+
 def tree_hash(path):
     h = hashlib.sha256()
     for p in sorted(path.rglob('*')):

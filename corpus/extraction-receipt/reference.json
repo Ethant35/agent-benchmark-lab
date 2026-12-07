@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "receipt.txt"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "receipt.json",
+      "content": "{\n  \"store\": \"CORNER MARKET\",\n  \"date\": \"2026-11-03\",\n  \"items\": [\n    {\n      \"name\": \"Apples\",\n      \"quantity\": 3,\n      \"unit_cents\": 85,\n      \"line_cents\": 255\n    },\n    {\n      \"name\": \"Bread\",\n      \"quantity\": 1,\n      \"unit_cents\": 349,\n      \"line_cents\": 349\n    },\n    {\n      \"name\": \"Milk 2%\",\n      \"quantity\": 2,\n      \"unit_cents\": 199,\n      \"line_cents\": 398\n    },\n    {\n      \"name\": \"Coffee beans\",\n      \"quantity\": 1,\n      \"unit_cents\": 1200,\n      \"line_cents\": 1200\n    }\n  ],\n  \"subtotal_cents\": 2202,\n  \"tax_cents\": 154,\n  \"total_cents\": 2356\n}\n"
+    }
+  }
+]

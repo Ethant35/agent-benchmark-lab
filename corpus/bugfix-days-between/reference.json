@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "dates.py",
+      "content": "import sys\nfrom datetime import date\n\n\ndef days_between(start, end):\n    return max(0, (date.fromisoformat(end) - date.fromisoformat(start)).days + 1)\n\n\nif __name__ == \"__main__\":\n    print(days_between(sys.argv[1], sys.argv[2]))\n"
+    }
+  }
+]

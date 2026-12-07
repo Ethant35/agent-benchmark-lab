@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "search.py",
+      "content": "import json, sys\n\n\ndef find_first(items, target):\n    lo, hi = 0, len(items)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo if lo < len(items) and items[lo] == target else -1\n\n\nif __name__ == \"__main__\":\n    data = json.load(sys.stdin)\n    print(find_first(data[\"items\"], data[\"target\"]))\n"
+    }
+  }
+]

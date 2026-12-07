@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "settings.py"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "env.json",
+      "content": "{\n  \"source\": \"settings.py\",\n  \"variables\": [\n    {\n      \"name\": \"DATABASE_URL\",\n      \"default\": null,\n      \"required\": true\n    },\n    {\n      \"name\": \"PORT\",\n      \"default\": \"8080\",\n      \"required\": false\n    },\n    {\n      \"name\": \"APP_DEBUG\",\n      \"default\": \"false\",\n      \"required\": false\n    },\n    {\n      \"name\": \"CACHE_DIR\",\n      \"default\": null,\n      \"required\": false\n    },\n    {\n      \"name\": \"APP_SECRET\",\n      \"default\": null,\n      \"required\": true\n    },\n    {\n      \"name\": \"LOG_LEVEL\",\n      \"default\": \"info\",\n      \"required\": false\n    }\n  ],\n  \"required\": [\n    \"DATABASE_URL\",\n    \"APP_SECRET\"\n  ]\n}\n"
+    }
+  }
+]

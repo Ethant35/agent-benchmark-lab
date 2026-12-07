@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "rle.py",
+      "content": "import re, sys\nfrom itertools import groupby\n\n\ndef encode(text):\n    if any(ch in \"0123456789\" for ch in text):\n        raise ValueError(\"digits cannot be encoded\")\n    return \"\".join(f\"{len(list(group))}{ch}\" for ch, group in groupby(text))\n\n\ndef decode(code):\n    if not re.fullmatch(r\"(?:[1-9][0-9]*[^0-9])*\", code, re.S):\n        raise ValueError(\"malformed code\")\n    return \"\".join(ch * int(n) for n, ch in re.findall(r\"([0-9]+)([^0-9])\", code, re.S))\n\n\nif __name__ == \"__main__\":\n    print((encode if sys.argv[1] == \"encode\" else decode)(sys.argv[2]))\n"
+    }
+  }
+]

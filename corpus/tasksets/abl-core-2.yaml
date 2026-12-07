@@ -1,0 +1,18 @@
+# Author: Ethan. The twelve version 2.0 tasks shipped in v1.3.0. Frozen.
+schema_version: 1
+id: abl-core-2
+version: '2'
+description: Twelve tasks, two per category, grader v2 contracts (v1.3.0).
+tasks:
+- bugfix-interval-merge
+- bugfix-rounding
+- extraction-contacts
+- extraction-invoices
+- feature-order-filter
+- feature-slugify
+- multistep-document-index
+- multistep-ledger
+- navigation-config
+- navigation-routes
+- refactor-csv-summary
+- refactor-text-stats

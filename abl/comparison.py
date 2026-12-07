@@ -66,7 +66,15 @@ def _identity(trial, run, manifest):
         return None
     key = tuple(trial.get(field) for field in (
         'task_id', 'task_version', 'task_artifact_id', 'fixture_hash', 'image_id', 'runner'))
-    return key if all(isinstance(v, str) and v for v in key) else None
+    if not all(isinstance(v, str) and v for v in key):
+        return None
+    # Versioned task sets never pool with each other or with legacy unlabeled runs.
+    task_set = manifest.get('task_set')
+    if task_set is None:
+        return key + ('legacy',)
+    if not isinstance(task_set, dict) or not all(isinstance(task_set.get(k), str) for k in ('id', 'version', 'sha256')):
+        return None
+    return key + (f"{task_set['id']}@{task_set['version']}:{task_set['sha256']}",)
 
 
 def _side(rows, runs):
@@ -124,7 +132,7 @@ def matched_comparison(rows, runs, manifests, left, right, limit=200):
         a, b = _side(grouped[left][identity], runs), _side(grouped[right][identity], runs)
         comparable_cost = (a['cost_usd'] is not None and b['cost_usd'] is not None
                            and a['cost_sources'] == b['cost_sources'])
-        matches.append(dict(zip(('task_id', 'task_version', 'task_artifact_id', 'fixture_hash', 'image_id', 'runner'), identity)) | {
+        matches.append(dict(zip(('task_id', 'task_version', 'task_artifact_id', 'fixture_hash', 'image_id', 'runner', 'task_set'), identity)) | {
             'left': a, 'right': b,
             'pass_rate_delta': b['passes'] / b['attempts'] - a['passes'] / a['attempts'],
             'cost_delta_usd': b['cost_usd'] - a['cost_usd'] if comparable_cost else None,
@@ -136,5 +144,5 @@ def matched_comparison(rows, runs, manifests, left, right, limit=200):
         'matches': matches, 'matched_tasks': len(shared), 'display_limited': len(shared) > limit,
         'excluded': {'left': dict(excluded[left]), 'right': dict(excluded[right])},
         'uncertainty': 'Observational attempts, not independent paired trials. Small samples and retries do not establish a causal advantage. Harness version and provider routing are not matched. Verifier rejection does not establish model fault.',
-        'basis': 'Same saved task version, task bytes, fixture, image and runner; verified against saved manifests and configurations. Costs cover retained terminal attempts only.',
+        'basis': 'Same saved task set, task version, task bytes, fixture, image and runner; verified against saved manifests and configurations. Costs cover retained terminal attempts only.',
     }

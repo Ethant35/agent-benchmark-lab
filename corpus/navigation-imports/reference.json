@@ -1,0 +1,39 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "app/main.py"
+    }
+  },
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "app/services.py"
+    }
+  },
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "app/db.py"
+    }
+  },
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "app/utils.py"
+    }
+  },
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "app/config.py"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "imports.json",
+      "content": "{\n  \"entry\": \"main\",\n  \"source\": \"app\",\n  \"imports\": {\n    \"main\": [\n      \"services\",\n      \"utils\"\n    ],\n    \"services\": [\n      \"db\",\n      \"utils\"\n    ],\n    \"db\": [\n      \"config\"\n    ],\n    \"utils\": [],\n    \"config\": []\n  },\n  \"leaves\": [\n    \"config\",\n    \"utils\"\n  ],\n  \"depth\": 3,\n  \"explanation\": {\n    \"deepest_chain\": [\n      \"main\",\n      \"services\",\n      \"db\",\n      \"config\"\n    ]\n  }\n}\n"
+    }
+  }
+]

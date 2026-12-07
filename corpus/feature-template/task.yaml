@@ -1,0 +1,34 @@
+schema_version: 1
+id: feature-template
+version: '2.0'
+category: feature
+description: 'Implement render(template, values) and a CLI in template.py. A placeholder is "{{", optional
+  spaces,
+
+  a name matching [A-Za-z_][A-Za-z0-9_]*, optional spaces, then "}}". Replace each placeholder whose
+
+  name is a key of values with str(values[name]). Leave placeholders with unknown names unchanged,
+
+  character for character. Do not render inserted values again. CLI: python template.py TEMPLATE_FILE
+
+  VALUES_JSON_FILE writes the rendered text to stdout exactly, without adding a newline. The module must
+
+  be safe to import. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- template.py
+cleanup: always

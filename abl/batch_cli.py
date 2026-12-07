@@ -32,6 +32,8 @@ def show_preview(preview, root, resume=None, spent=None):
     typer.echo('Results folder: ' + str(root.resolve()))
     if resume:
         typer.echo('Resume saved batch: ' + resume + ' (finished slots stay saved)')
+    ts = preview['task_set']
+    typer.echo(f'Task set: {ts["id"]} v{ts["version"]} ({ts["tasks"]} tasks) · identity {ts["sha256"][:12]}')
     typer.echo(f'Tasks: {len(preview["tasks"])} · {preview["repeats"]} repeat(s) · '
                f'{len(preview["members"])} member(s) · {preview["scheduled_trials"]} scheduled trial(s)')
     typer.echo('Order: ' + preview['order'])

@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "errors.py"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "errors.json",
+      "content": "{\n  \"source\": \"errors.py\",\n  \"codes\": {\n    \"AppError\": 1,\n    \"NotFound\": 44,\n    \"Conflict\": 49,\n    \"Timeout\": 7,\n    \"Missing\": 44,\n    \"Gone\": 41\n  },\n  \"app_error_subclasses\": [\n    \"Conflict\",\n    \"Gone\",\n    \"Missing\",\n    \"NotFound\"\n  ],\n  \"explanation\": {\n    \"inherited_codes\": {\n      \"Missing\": \"NotFound\"\n    }\n  }\n}\n"
+    }
+  }
+]

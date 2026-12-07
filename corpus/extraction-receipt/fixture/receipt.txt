@@ -1,0 +1,9 @@
+CORNER MARKET
+2026-11-03 14:22
+Apples            3 x 0.85
+Bread             1 x 3.49
+Milk 2%           2 x 1.99
+Coffee beans      1 x 12.00
+SUBTOTAL 22.02
+TAX 1.54
+TOTAL 23.56

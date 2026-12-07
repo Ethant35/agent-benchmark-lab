@@ -1,0 +1,35 @@
+schema_version: 1
+id: refactor-order-totals
+version: '2.0'
+category: refactor
+description: 'Refactor orders.py into line_total(item) and order_total(order) while preserving behavior.
+  An item has
+
+  sku, qty (integer) and unit_cents (integer); line_total returns qty times unit_cents. An order has id,
+
+  items and discount_percent (integer 0-100); order_total returns the item sum reduced by the discount
+
+  percentage, rounded to the nearest cent with halves rounded up (away from zero for positive totals),
+  as
+
+  an integer. The CLI python orders.py FILE prints a JSON object mapping each order id to its total. The
+  CLI must call both helpers. Modules must import without CLI side effects. Sort all JSON object keys
+  in CLI output. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- orders.py
+cleanup: always

@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "report.py",
+      "content": "import argparse, json\n\n\ndef low_stock(items, below, category=None):\n    chosen = [i for i in items if i[\"quantity\"] < below and (category is None or i[\"category\"] == category)]\n    return [{\"sku\": i[\"sku\"], \"quantity\": i[\"quantity\"]} for i in sorted(chosen, key=lambda i: (i[\"quantity\"], i[\"sku\"]))]\n\n\nif __name__ == \"__main__\":\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"file\")\n    parser.add_argument(\"--below\", type=int, required=True)\n    parser.add_argument(\"--category\")\n    args = parser.parse_args()\n    with open(args.file, encoding=\"utf-8\") as handle:\n        print(json.dumps(low_stock(json.load(handle), args.below, args.category)))\n"
+    }
+  }
+]

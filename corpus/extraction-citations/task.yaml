@@ -1,0 +1,30 @@
+schema_version: 1
+id: extraction-citations
+version: '2.0'
+category: extraction
+description: 'Extract references.txt into citations.json, a JSON array in file order with one object per
+  reference,
+
+  each with exactly authors (array of author strings as printed, such as "Smith, J.", without "&"),
+
+  year (integer) and title (string, without the trailing period). Extract the supplied document only;
+  general extractor software is not required. The verifier accepts any JSON whitespace. JSON object keys
+  must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- citations.json
+cleanup: always

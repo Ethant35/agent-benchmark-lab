@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 
 import typer
 import yaml
-from .models import Config, load_tasks, validate_run_id
+from .models import Config, select_task_set, tasks_for_manifest, validate_run_id
 from .store import Store, aggregate
 from .isolation import BoundaryError, runtime_name
 from .engine import run_suite
@@ -117,7 +117,11 @@ def validate_model_config(config):
 
 
 def show_plan(config, root, resume=None):
-    tasks = load_tasks()
+    if resume:
+        saved = Store(root).manifest(resume)
+        task_set, tasks = tasks_for_manifest(saved.get('task_set') if saved else None)
+    else:
+        task_set, tasks = select_task_set()
     chosen = config.tasks or list(tasks)
     if any(t not in tasks for t in chosen): raise ValueError('Unknown task in configuration. See abl tasks list.')
     if config.runner == 'agent':
@@ -126,6 +130,7 @@ def show_plan(config, root, resume=None):
     model_kind = 'Model integration check' if integration else 'Model benchmark'
     typer.echo(model_kind if config.runner == 'agent' else f'Reference control · mode: {config.reference_mode} · No provider requests · $0 API cost')
     typer.echo('Results folder: '+str(root.resolve()))
+    typer.echo(f'Task set: {task_set["id"]} v{task_set["version"]} ({task_set["tasks"]} tasks)' if task_set else 'Task set: legacy run without a task set label')
     if resume: typer.echo('Resume saved run: '+resume+' (completed slots stay saved)')
     typer.echo(f'Tasks: {", ".join(chosen)} · {config.repeats} repeat(s) · {len(chosen)*config.repeats} scheduled trial(s)')
     for tid in chosen:

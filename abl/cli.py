@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated
 import typer
 import yaml
-from .models import Config, load_tasks, validate_run_id
+from .models import Config, load_task_sets, load_tasks, select_task_set, validate_run_id
 from .store import Store, aggregate, export_data
 from .isolation import runtime_name, BoundaryError
 from .engine import run_suite
@@ -42,7 +42,18 @@ def providers():
         {'id':'openai-compatible','endpoint':'configurable HTTPS or loopback','tools':'explicit capability required','usage':'endpoint-dependent','streaming':'optional OpenAI SSE dialect'}])
 
 @tasks_app.command('list')
-def list_tasks(): emit([t.model_dump() for t,p in load_tasks().values()])
+def list_tasks(task_set:Annotated[str|None,typer.Option('--task-set',help='Task set ID; default is the current set')]=None):
+    try: identity,tasks=select_task_set(task_set)
+    except ValueError as e: raise typer.BadParameter(str(e)) from e
+    emit([t.model_dump() for t,p in tasks.values()])
+
+
+@tasks_app.command('sets')
+def list_task_sets():
+    """List versioned task sets and their identities."""
+    from .models import DEFAULT_TASK_SET
+    emit([select_task_set(name)[0] | {'description':ts.description,'default':name==DEFAULT_TASK_SET}
+          for name,ts in load_task_sets().items()])
 
 @tasks_app.command('inspect')
 def inspect_task(task_id:str):
@@ -52,10 +63,10 @@ def inspect_task(task_id:str):
 
 @app.command()
 def validate(config:Annotated[Path|None,typer.Option('--config')]=None):
-    c=config_at(config); tasks=load_tasks()
+    c=config_at(config); task_set,tasks=select_task_set()
     if any(t not in tasks for t in c.tasks): raise typer.BadParameter('Unknown task in configuration')
-    selected=c.tasks or sorted(tasks)
-    emit({'valid':True,'tasks':len(tasks),'tasks_scope':'available corpus tasks (legacy field)',
+    selected=c.tasks or list(tasks)
+    emit({'valid':True,'task_set':task_set,'tasks':len(tasks),'tasks_scope':'available corpus tasks (legacy field)',
           'available_corpus_tasks':len(tasks),'selected_tasks':len(selected),
           'scheduled_trials':len(selected)*c.repeats,
           'categories':sorted({t.category for t,p in tasks.values()}),'config_hash':c.fingerprint()})

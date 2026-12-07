@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "grades.py",
+      "content": "import json, sys\n\n\ndef parse_scores(text):\n    rows = []\n    for line in text.splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        name, score = line.rsplit(\",\", 1)\n        rows.append({\"name\": name.strip(), \"score\": int(score)})\n    return rows\n\n\ndef letter(score):\n    for cutoff, grade in ((90, \"A\"), (80, \"B\"), (70, \"C\"), (60, \"D\")):\n        if score >= cutoff:\n            return grade\n    return \"F\"\n\n\nif __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        rows = parse_scores(handle.read())\n    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))\n"
+    }
+  }
+]

@@ -1,0 +1,32 @@
+schema_version: 1
+id: extraction-receipt
+version: '2.0'
+category: extraction
+description: 'Extract receipt.txt into receipt.json, a JSON object with exactly store (string), date (YYYY-MM-DD),
+
+  items, subtotal_cents, tax_cents and total_cents. items is an array in receipt order of objects with
+
+  exactly name (string, as printed), quantity, unit_cents and line_cents (quantity times unit_cents).
+  All
+
+  quantities and cent amounts are JSON integers, not floats or strings. Extract the supplied document
+  only; general extractor software is not required. The verifier accepts any JSON whitespace. JSON object
+  keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- receipt.json
+cleanup: always

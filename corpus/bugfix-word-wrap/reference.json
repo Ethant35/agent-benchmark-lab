@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "wrap.py",
+      "content": "import sys\n\n\ndef wrap(text, width):\n    lines, line = [], \"\"\n    for word in text.split():\n        if not line:\n            line = word\n        elif len(line) + 1 + len(word) <= width:\n            line += \" \" + word\n        else:\n            lines.append(line)\n            line = word\n    if line:\n        lines.append(line)\n    return lines\n\n\nif __name__ == \"__main__\":\n    print(\"\\n\".join(wrap(sys.stdin.read(), int(sys.argv[1]))))\n"
+    }
+  }
+]

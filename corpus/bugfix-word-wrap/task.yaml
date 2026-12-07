@@ -1,0 +1,35 @@
+schema_version: 1
+id: bugfix-word-wrap
+version: '2.0'
+category: bug_fix
+description: 'Fix wrap(text, width) in wrap.py. Split text on whitespace into words. Fill lines greedily:
+  add the
+
+  next word to the current line, separated by one space, when the resulting line length is at most
+
+  width; otherwise start a new line. A word longer than width goes on its own line unbroken. Return a
+
+  list of line strings with no empty lines; whitespace-only text returns an empty list. width is a
+
+  positive integer. Keep the CLI: python wrap.py WIDTH reads text from stdin and prints the lines
+
+  joined by newlines (an empty list prints one empty line). The module must be safe to import. JSON object
+  keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- wrap.py
+cleanup: always

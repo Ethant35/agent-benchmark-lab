@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "events.md"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "events.json",
+      "content": "[\n  {\n    \"date\": \"2026-03-03\",\n    \"title\": \"Opening talk\",\n    \"room\": \"Hall A\"\n  },\n  {\n    \"date\": \"2026-04-01\",\n    \"title\": \"Benchmarks panel\",\n    \"room\": \"Hall B\"\n  },\n  {\n    \"date\": \"2026-04-15\",\n    \"title\": \"Closing social\",\n    \"room\": \"Courtyard\"\n  }\n]\n"
+    }
+  }
+]

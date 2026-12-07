@@ -1,0 +1,29 @@
+schema_version: 1
+id: bugfix-roman
+version: '2.0'
+category: bug_fix
+description: 'Fix to_roman(n) in roman.py. For an integer n from 1 to 3999 return the standard Roman numeral
+  string
+
+  with subtractive forms (IV, IX, XL, XC, CD, CM). Raise ValueError for integers outside 1..3999. Keep
+
+  the CLI: python roman.py N prints the numeral. The module must be safe to import. JSON object keys must
+  be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- roman.py
+cleanup: always

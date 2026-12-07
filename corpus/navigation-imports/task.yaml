@@ -1,0 +1,38 @@
+schema_version: 1
+id: navigation-imports
+version: '2.0'
+category: navigation
+description: 'Inspect the package in app/ and write imports.json. Do not change any file. Consider only
+  imports of
+
+  modules inside app (ignore the standard library and app/__init__.py). Write a JSON object with exactly:
+
+  entry ("main"), source ("app"), imports (an object mapping each module name main, services, db, utils
+
+  and config to a sorted array of the app module names it imports), leaves (sorted array of modules that
+
+  import no app module), depth (integer: the number of import edges in the longest chain starting at
+
+  main), and explanation, a structured object with exactly deepest_chain (the array of module names along
+
+  that longest chain, starting with main). Claims must agree with each other. NOTES.md may be out of
+
+  date; trust the source. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- imports.json
+cleanup: always

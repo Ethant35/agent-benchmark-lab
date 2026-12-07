@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "addresses.txt"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "addresses.json",
+      "content": "[\n  {\n    \"name\": \"Ada Lovelace\",\n    \"street\": \"12 Analytical Way\",\n    \"city\": \"Cambridge\",\n    \"state\": \"MA\",\n    \"zip\": \"02139\"\n  },\n  {\n    \"name\": \"Grace Hopper\",\n    \"street\": \"99 Compiler Court, Apt 4\",\n    \"city\": \"Arlington\",\n    \"state\": \"VA\",\n    \"zip\": \"22201\"\n  },\n  {\n    \"name\": \"Alan Turing\",\n    \"street\": \"1 Enigma Road\",\n    \"city\": \"Princeton\",\n    \"state\": \"NJ\",\n    \"zip\": \"08540\"\n  }\n]\n"
+    }
+  }
+]

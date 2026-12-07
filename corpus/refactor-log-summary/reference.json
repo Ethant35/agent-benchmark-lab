@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "logs.py",
+      "content": "import json, sys\n\nLEVELS = {\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\"}\n\n\ndef parse_line(line):\n    parts = line.strip().split(None, 2)\n    if len(parts) < 2 or parts[1] not in LEVELS:\n        return None\n    return {\"timestamp\": parts[0], \"level\": parts[1], \"message\": parts[2].strip() if len(parts) == 3 else \"\"}\n\n\ndef summarize(entries):\n    counts, errors = {}, []\n    for entry in entries:\n        counts[entry[\"level\"]] = counts.get(entry[\"level\"], 0) + 1\n        if entry[\"level\"] == \"ERROR\":\n            errors.append(entry[\"message\"])\n    return {\"counts\": counts, \"errors\": errors}\n\n\nif __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        entries = [e for e in (parse_line(line) for line in handle) if e is not None]\n    print(json.dumps(summarize(entries), sort_keys=True))\n"
+    }
+  }
+]

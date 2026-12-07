@@ -1,0 +1,38 @@
+schema_version: 1
+id: refactor-log-summary
+version: '2.0'
+category: refactor
+description: 'Refactor logs.py into parse_line(line) and summarize(entries) while preserving behavior.
+  A valid line
+
+  is "TIMESTAMP LEVEL MESSAGE": the timestamp is the first whitespace-separated field, LEVEL is exactly
+
+  one of DEBUG, INFO, WARN or ERROR, and the message is the rest of the line with surrounding whitespace
+
+  removed (it may be empty). parse_line returns an object with exactly timestamp, level and message, or
+
+  null (None) for any other line. summarize takes the list of parsed objects and returns an object with
+
+  exactly counts (level to integer count, only levels that occur) and errors (ERROR messages in order).
+
+  The CLI python logs.py FILE prints the summary of all valid lines as JSON. The CLI must call both helpers.
+  Modules must import without CLI side effects. Sort all JSON object keys in CLI output. JSON object keys
+  must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- logs.py
+cleanup: always

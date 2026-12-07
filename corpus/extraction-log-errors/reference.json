@@ -1,0 +1,15 @@
+[
+  {
+    "tool": "read_file",
+    "arguments": {
+      "path": "server.log"
+    }
+  },
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "errors.json",
+      "content": "[\n  {\n    \"timestamp\": \"2026-11-05T10:00:01\",\n    \"code\": 503,\n    \"message\": \"Upstream timeout\"\n  },\n  {\n    \"timestamp\": \"2026-11-05T10:00:07\",\n    \"code\": 500,\n    \"message\": \"Null pointer in handler\"\n  },\n  {\n    \"timestamp\": \"2026-11-05T10:02:30\",\n    \"code\": 404,\n    \"message\": \"Missing route /v2/items\"\n  }\n]\n"
+    }
+  }
+]

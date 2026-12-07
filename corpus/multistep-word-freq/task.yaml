@@ -1,0 +1,46 @@
+schema_version: 1
+id: multistep-word-freq
+version: '2.0'
+category: multistep
+description: 'Implement wordfreq.py with dependent tokenize, count, top and manifest steps; run them in
+  that order.
+
+  tokenize reads files.txt (one relative text file name per line, blank lines ignored), lowercases each
+
+  file''s UTF-8 text, extracts ASCII word tokens matching [a-z0-9]+ in file order, and writes tokens.json,
+
+  a JSON array of strings. count reads tokens.json and writes counts.json, a JSON array of objects with
+
+  exactly word and count, sorted by count descending, then word ascending. top reads counts.json and writes
+
+  top.json, the array of the first three words (fewer if there are fewer). manifest writes manifest.json,
+
+  an object with exactly sha256 (mapping tokens.json, counts.json and top.json to the lowercase hex
+
+  SHA-256 of their exact bytes) and token_count. Leave all required output files present. The verifier
+  checks saved outputs before rerunning the commands on other inputs, including empty input. Execution
+  history itself is not graded; the implemented dependency chain and output artifacts are graded. All
+  counts and cent or tenth values must be JSON integers, not floats or booleans. JSON object keys must
+  be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- wordfreq.py
+- tokens.json
+- counts.json
+- top.json
+- manifest.json
+cleanup: always

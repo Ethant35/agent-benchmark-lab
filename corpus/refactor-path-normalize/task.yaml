@@ -1,0 +1,36 @@
+schema_version: 1
+id: refactor-path-normalize
+version: '2.0'
+category: refactor
+description: 'Refactor paths.py into split_parts(path) and normalize(path) while preserving behavior.
+  split_parts
+
+  returns the list of path segments split on "/", excluding empty segments and ".". normalize resolves
+
+  ".." against the previous segment; for an absolute path (starting with "/"), ".." at the root is
+
+  dropped; for a relative path, leading ".." segments are kept. It returns "/" plus the segments joined
+
+  by "/" for absolute paths, and the joined segments or "." for relative paths. The CLI python paths.py
+
+  FILE prints a JSON array of the normalized form of each line in FILE. The CLI must call both helpers.
+  Modules must import without CLI side effects. Sort all JSON object keys in CLI output. JSON object keys
+  must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- paths.py
+cleanup: always

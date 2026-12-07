@@ -1,0 +1,50 @@
+schema_version: 1
+id: multistep-budget
+version: '2.0'
+category: multistep
+description: 'Implement budget.py with dependent parse, summarize, check and manifest steps; run them
+  in that order.
+
+  parse reads expenses.csv (columns date,category,amount; amounts are exact decimal strings with at most
+
+  two fractional places) and writes expenses.json, a JSON array in input order of objects with exactly
+
+  category (lowercased and trimmed) and cents. summarize reads expenses.json and writes categories.json,
+
+  a JSON array of objects with exactly category and cents (the category total), sorted by category.
+
+  check reads categories.json and budget.json (an object mapping lowercase categories to decimal-string
+
+  limits) and writes over.json, a JSON array sorted by category of objects with exactly category and
+
+  over_cents for categories whose total exceeds its limit; a category without a limit has a limit of
+
+  zero. manifest writes manifest.json, an object with exactly sha256 (mapping expenses.json,
+
+  categories.json and over.json to the lowercase hex SHA-256 of their exact bytes) and expense_count.
+  Leave all required output files present. The verifier checks saved outputs before rerunning the commands
+  on other inputs, including empty input. Execution history itself is not graded; the implemented dependency
+  chain and output artifacts are graded. All counts and cent or tenth values must be JSON integers, not
+  floats or booleans. JSON object keys must be unique.'
+fixture: fixture
+setup: []
+allowed_tools:
+- read_file
+- write_file
+- shell
+- finish
+network: none
+runtime_seconds: 30
+max_tool_steps: 20
+token_budget: null
+cost_budget_usd: null
+verifier:
+- python
+- /verifier/check.py
+expected_artifacts:
+- budget.py
+- expenses.json
+- categories.json
+- over.json
+- manifest.json
+cleanup: always
