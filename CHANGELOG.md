@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Add batch runs: `abl batch start|list|show|cancel` and a dashboard batch view.
+  Several configurations share one task schedule and one finite local spending
+  cap, with a dry-run cost preview, explicit consent bound to the plan hash,
+  round-robin order, and resume that never re-runs possibly charged attempts
+  without `--retry-charged`. Unknown costs stay unknown; comparisons use only
+  identity-verified shared tasks. Add a dark-theme contrast fix for table text.
+
+
 ## 1.3.0 — 2026-10-29
 
 - Fix inherited text contrast in the dark dashboard. Label validation counts for

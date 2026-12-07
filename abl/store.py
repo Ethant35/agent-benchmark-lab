@@ -60,6 +60,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, run_id TEXT NOT NULL, slot INTEGER NOT NULL, data TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS trials_run ON trials(run_id);
             CREATE TABLE IF NOT EXISTS run_manifests(run_id TEXT PRIMARY KEY, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS batches(id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at TEXT NOT NULL, spec TEXT NOT NULL, cancel INTEGER DEFAULT 0, notes TEXT NOT NULL DEFAULT '{}');
+            CREATE TABLE IF NOT EXISTS batch_members(batch_id TEXT NOT NULL, member INTEGER NOT NULL, label TEXT NOT NULL, run_id TEXT NOT NULL UNIQUE, PRIMARY KEY(batch_id, member));
             ''')
     @contextmanager
     def connect(self):
@@ -77,6 +79,32 @@ class Store:
             db.execute('INSERT INTO runs VALUES(?,?,?,?,0)', (rid,'RUNNING',now(),json.dumps(config)))
             if manifest is not None:
                 db.execute('INSERT INTO run_manifests VALUES(?,?)', (rid,json.dumps(manifest,sort_keys=True)))
+    def create_batch(self, bid, spec):
+        with self.connect() as db:
+            db.execute('INSERT INTO batches(id,status,created_at,spec) VALUES(?,?,?,?)',
+                       (bid, 'RUNNING', now(), json.dumps(spec)))
+    def add_batch_member(self, bid, member, label, rid):
+        with self.connect() as db:
+            db.execute('INSERT INTO batch_members VALUES(?,?,?,?)', (bid, member, label, rid))
+    def batches(self):
+        with self.connect() as db:
+            out = []
+            for row in db.execute('SELECT * FROM batches ORDER BY created_at DESC'):
+                members = [dict(m) for m in db.execute(
+                    'SELECT member,label,run_id FROM batch_members WHERE batch_id=? ORDER BY member', (row['id'],))]
+                out.append({**dict(row), 'spec': json.loads(row['spec']), 'notes': json.loads(row['notes']), 'members': members})
+            return out
+    def batch(self, bid):
+        return next((b for b in self.batches() if b['id'] == bid), None)
+    def batch_state(self, bid, status=None, cancel=None, notes=None):
+        with self.connect() as db:
+            if status is not None: db.execute('UPDATE batches SET status=? WHERE id=?', (status, bid))
+            if cancel is not None: db.execute('UPDATE batches SET cancel=? WHERE id=?', (int(cancel), bid))
+            if notes is not None: db.execute('UPDATE batches SET notes=? WHERE id=?', (json.dumps(notes, sort_keys=True), bid))
+    def batch_cancelled(self, bid):
+        with self.connect() as db:
+            row = db.execute('SELECT cancel FROM batches WHERE id=?', (bid,)).fetchone()
+            return bool(row and row[0])
     def manifest(self, rid):
         with self.connect() as db:
             row = db.execute('SELECT data FROM run_manifests WHERE run_id=?', (rid,)).fetchone()

@@ -11,6 +11,8 @@ from .engine import run_suite
 
 app=typer.Typer(no_args_is_help=True,help='Reproducible isolated agent benchmarks. Author: Ethan.')
 tasks_app=typer.Typer(no_args_is_help=True); app.add_typer(tasks_app,name='tasks')
+from .batch_cli import app as batch_app
+app.add_typer(batch_app,name='batch')
 Root=Annotated[Path,typer.Option('--root',help='Benchmark data directory')]
 
 def emit(x): typer.echo(json.dumps(x,indent=2))

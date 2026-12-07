@@ -588,3 +588,53 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.screenshot({ path: `test-results/comparison-labels-${colorScheme}.png`, fullPage: true });
   });
 }
+
+test('batch view keeps unknown costs unknown and compares only verified shared tasks', async ({ page }) => {
+  const cell = (passes: number, attempts: number, states: Record<string, number>, ids: string[], unknown = 0) => ({ slots: 1, slot_states: states, attempts, passes, verified_attempts: attempts, attempt_ids: ids, cost_usd: unknown ? null : 0.001 * attempts, known_cost_subtotal_usd: unknown ? 0 : null, unknown_cost_attempts: unknown });
+  const batch = {
+    id: 'b'.repeat(32), status: 'STOPPED', created_at: '2026-12-07T00:00:00Z', paid: true, spend_cap_usd: 0.05, spend_bound_usd: 0.031,
+    cost_usd: null, known_cost_subtotal_usd: 0.002, unknown_cost_attempts: 1,
+    notes: { stopped_members: { 'model-b': 'shared spending cap cannot cover the next request reserve' }, held_slots: 1 },
+    tasks: ['bugfix-rounding', 'feature-slugify'],
+    members: [
+      { member: 0, label: 'model-a', run_id: 'a'.repeat(32), run_status: 'STOPPED', runner: 'agent', provider: 'openrouter', model: 'x/a', scheduled_slots: 2, slot_states: { passed: 1, held_may_be_charged: 1 }, attempts: 2, passes: 1, cost_usd: null, known_cost_subtotal_usd: 0.001, unknown_cost_attempts: 1,
+        cells: { 'bugfix-rounding': cell(1, 1, { passed: 1 }, ['t1']), 'feature-slugify': cell(0, 1, { held_may_be_charged: 1 }, ['t2'], 1) } },
+      { member: 1, label: 'model-b', run_id: 'c'.repeat(32), run_status: 'STOPPED', runner: 'agent', provider: 'openrouter', model: 'x/b', scheduled_slots: 2, slot_states: { failed: 1, not_started: 1 }, attempts: 1, passes: 0, cost_usd: 0.001, known_cost_subtotal_usd: 0.001, unknown_cost_attempts: 0,
+        cells: { 'bugfix-rounding': cell(0, 1, { failed: 1 }, ['t3']), 'feature-slugify': { ...cell(0, 0, { not_started: 1 }, []), cost_usd: null } } },
+    ],
+    comparison_groups: [{ runner: 'agent', members: ['model-a', 'model-b'], comparable_tasks: ['bugfix-rounding'], excluded_tasks: { 'feature-slugify': 'a member has no terminal attempt' },
+      results: [{ label: 'model-a', attempts: 1, passes: 1, pass_rate: 1, cost_usd: 0.001 }, { label: 'model-b', attempts: 1, passes: 0, pass_rate: 0, cost_usd: 0.001 }], costs_comparable: true }],
+    basis: 'Pass rates compare members only on verified shared tasks.', uncertainty: 'Unknown costs stay unknown.',
+  };
+  const trial = { id: 't1', run_id: 'a'.repeat(32), task_id: 'bugfix-rounding', status: 'PASS', runner: 'agent', provider: 'openrouter', model: 'x/a', cost_usd: 0.001, cost_source: 'provider.usage.cost', trace: [] };
+  await page.route('**/api/batches', route => route.fulfill({ json: [{ id: batch.id, status: batch.status, created_at: batch.created_at, members: ['model-a', 'model-b'] }] }));
+  await page.route(`**/api/batches/${batch.id}`, route => route.fulfill({ json: batch }));
+  await page.route('**/api/trials/t1', route => route.fulfill({ json: trial }));
+  await page.goto('/');
+  const panel = page.getByTestId('batch-panel');
+  await expect(panel.getByTestId('batch-stats')).toContainText('Unknown · known $0.0020');
+  await expect(panel.getByTestId('batch-stats')).toContainText('$0.0310');
+  await expect(panel.getByTestId('batch-notes')).toContainText('model-b stopped: shared spending cap');
+  await expect(panel.getByTestId('batch-notes')).toContainText('--retry-charged');
+  await expect(panel.getByTestId('batch-members')).toContainText('Unknown (1 unsettled; known $0.0010)');
+  await expect(panel.getByTestId('batch-matrix')).toContainText('Not started');
+  await expect(panel.getByTestId('batch-matrix')).toContainText('cost unknown');
+  await expect(panel.getByTestId('batch-comparison')).toContainText('1 of 2 tasks comparable');
+  await expect(panel.getByTestId('batch-comparison')).toContainText('100.0% (1/1)');
+  const open = panel.getByRole('button', { name: '1/1 — open latest bugfix-rounding attempt for model-a' });
+  await open.click();
+  await expect(page.getByTestId('trial-detail')).toContainText('bugfix-rounding');
+  await page.keyboard.press('Escape');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const results = await new AxeBuilder({ page }).include('[data-testid="batch-panel"]').analyze();
+    expect(results.violations, colorScheme).toEqual([]);
+  }
+});
+
+test('batch view stays hidden when no batch exists', async ({ page }) => {
+  await page.route('**/api/batches', route => route.fulfill({ json: [] }));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Agent Benchmark Lab' }).or(page.locator('.brand'))).toBeVisible();
+  await expect(page.getByTestId('batch-panel')).toHaveCount(0);
+});

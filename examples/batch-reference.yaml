@@ -1,0 +1,12 @@
+# Author: Ethan. Free batch: two reference controls, no provider requests, $0.
+# These check the runner and verifiers. They are not model scores.
+schema_version: 1
+spend_cap_usd: 0.01
+tasks: [bugfix-rounding, feature-slugify]
+repeats: 1
+runtime: podman
+members:
+  - label: reference-success
+    config: {runner: reference, reference_mode: success}
+  - label: reference-unsolved
+    config: {runner: reference, reference_mode: fail}

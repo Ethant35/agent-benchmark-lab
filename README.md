@@ -98,6 +98,33 @@ abl start --config model.yaml --root ~/abl-results
 
 Do not commit the key or config file. Unset the key when finished with this terminal session. Unknown final charges stay unknown and block paid resume for that run. Reconcile billing separately; records are immutable. A new run needs a new, explicit spending decision. The CLI does not silently retry paid requests. See [Operations and recovery](docs/OPERATIONS.md) for accounting details and the exact limits.
 
+## Batch runs: several models, one spending cap
+
+A batch runs several configurations on the same tasks under one shared, finite
+spending cap. Each member is an ordinary run, so attempt history, evidence,
+exports and matched comparisons still work. Start with the free example:
+
+```sh
+abl batch start examples/batch-reference.yaml --root ~/abl-results --plan
+abl batch start examples/batch-reference.yaml --root ~/abl-results
+```
+
+For models, copy `examples/batch-models.yaml`, set exact model IDs and current
+price bounds, and preview it with `--plan`. The preview shows each member's
+first-request reserve, worst case per trial and for the whole schedule, and a
+Plan SHA256. It makes no setup, requests or charges. Consent is either an
+interactive yes, or both `--accept-cost CAP --plan-hash SHA256` for scripts.
+
+Slots run round-robin, so one member cannot use the whole cap first. A member
+stops when the remaining cap cannot cover its next request reserve. Unknown
+costs stay unknown in results and count against the cap at their full request
+reserve. After an interruption, `abl batch start --resume BATCH_ID --root DIR`
+keeps finished slots, re-runs free interrupted slots, and holds any attempt that
+may have been charged. Only `--retry-charged` re-runs those. The dashboard
+shows per-member and per-task results, and compares pass rates only on tasks
+where every member has verified attempts with the same task, fixture, image and
+runner identity. See [Batch runs](docs/BATCH_RUNS.md).
+
 ## Existing JSON and benchmark workflows
 
 The lower-level `abl run --config FILE --root DIR` command remains for advanced scripts and legacy workflows. It accepts an explicit configuration and prints the legacy JSON run/trial records, but does not provide the guided consent flow. Prefer `abl start --config model.yaml` for the reviewed optional model path. Existing benchmark results keep their original task deadlines and outcomes.

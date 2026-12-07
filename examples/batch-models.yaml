@@ -1,0 +1,32 @@
+# Author: Ethan. Template only: replace models and price bounds before use.
+# No API key belongs here. Preview first: abl batch start examples/batch-models.yaml --plan
+schema_version: 1
+spend_cap_usd: 0.50          # one shared local cap across every member
+tasks: []                    # empty means every task in the bundled task set
+repeats: 1
+runtime: podman
+members:
+  - label: model-a
+    config:
+      runner: agent
+      provider: openrouter
+      model: REPLACE_WITH_EXACT_MODEL_A
+      supports_tools: true
+      streaming: true
+      stream_usage: true
+      max_requests: 8
+      max_output_tokens: 1024
+      input_price_per_million: 1.0    # replace with current conservative bounds
+      output_price_per_million: 4.0
+  - label: model-b
+    config:
+      runner: agent
+      provider: openrouter
+      model: REPLACE_WITH_EXACT_MODEL_B
+      supports_tools: true
+      streaming: true
+      stream_usage: true
+      max_requests: 8
+      max_output_tokens: 1024
+      input_price_per_million: 1.0
+      output_price_per_million: 4.0
