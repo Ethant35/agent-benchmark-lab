@@ -10,8 +10,9 @@ Single-user local benchmarking on macOS Apple Silicon, Python 3.12 and a dedicat
 Podman Linux VM. The dashboard binds to loopback and reads the operator's result
 directory. OpenRouter chat completions, tools, streaming and nonstreaming are
 central supported paths and require real validation after adapter changes.
-Docker and other OpenAI-compatible services remain implemented but unqualified
-until exercised on their real runtimes. Windows is unsupported because execution
+Docker is qualified only with user-namespace remapping (docs/DOCKER.md); other
+OpenAI-compatible services remain implemented but unqualified until exercised on
+their real runtimes. Windows is unsupported because execution
 uses POSIX process groups, selectors and file locks. This scope does not make an
 unfinished central feature optional.
 

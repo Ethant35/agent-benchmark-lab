@@ -13,7 +13,10 @@ Author: Ethan · Updated 2026-12-07
   category); `abl-core-2` freezes the twelve v1.3.0 tasks. Results never pool across
   sets. All 179 free calibration cases matched (evidence/task-set-3-20261207/).
   New tasks have no model results yet. See docs/TASK_SETS.md.
-- Runtime: Podman is the qualified runtime. Docker is not yet qualified.
+- Runtimes (unreleased): rootless Podman, and Docker Engine with userns-remap
+  (Colima). Same flags, check/start/recovery and cleanup; Docker's daemon runs as
+  root in its VM (the one documented difference). See docs/DOCKER.md and
+  evidence/docker-20261207/.
 - Paid model runs: none since the October DeepSeek runs. Ask Ethan first, with
   exact models, tasks and cap.
 
@@ -23,7 +26,13 @@ Author: Ethan · Updated 2026-12-07
 - Podman 6.2.1 from Homebrew. Machine `abl-benchmark` (2 CPU, 2 GiB, 12 GiB,
   libkrun) was recreated on 2026-12-07; the earlier install was gone. The task
   image `python:3.12-slim` is pulled. Start it with `podman machine start abl-benchmark`.
-- Docker: not installed. `/usr/local/bin/docker` is a dangling link to a removed Docker.app.
+- Docker: Homebrew Docker CLI 29.10.1 and Colima 0.10.3; profile `abl-docker`
+  (2 CPU, 2 GiB, 12 GiB, userns-remap, snapshotter off; backup of the original
+  profile file in the session scratchpad only). `colima start` set the global
+  Docker context to `colima-abl-docker`. `~/.docker/config.json` still names the
+  removed Docker Desktop credential helper (`credsStore: desktop`), so plain
+  `docker pull` fails; `abl check` prints a workaround. Not changed: Ethan's call.
+  `/usr/local/bin/docker` still links to the removed Docker.app; Homebrew's comes first on PATH.
 - Hazard: the untracked iCloud file `corpus/navigation-config/verifier/contract 2.py`
   is inside a task bundle. Runs from this working tree hash and ship it, and
   `test_core_2_is_the_frozen_v130_corpus_byte_for_byte` fails here. Calibrate and
@@ -43,7 +52,8 @@ Author: Ethan · Updated 2026-12-07
 
 ## Next
 
-1. Qualify Docker with the same isolation guarantees and check/start/recovery journey.
-2. Then the Bridge integration (codex-subagent-bridge). Not started.
+1. Bridge integration (codex-subagent-bridge). Not started.
+2. Optional: test rootless Docker and Docker Desktop; first paid batch on abl-core-3
+   (ask Ethan first with exact models, tasks and cap).
 
 Do not stage the untracked " 2" duplicate files.

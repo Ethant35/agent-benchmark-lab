@@ -1,0 +1,91 @@
+{
+  "author": "Ethan",
+  "runtime": "docker",
+  "kind": "public CLI acceptance, free reference controls",
+  "scenarios": {
+    "BL-01": {
+      "status": "PASS",
+      "detail": "Installed CLI doctor and workspace initialization succeed; clean wheel installation recorded separately."
+    },
+    "BL-02": {
+      "status": "PASS",
+      "detail": "Public CLI validates all 40 task schemas in abl-core-3 across six categories."
+    },
+    "BL-03": {
+      "status": "PASS",
+      "detail": "Real verifier passes repaired rounding task: 3bdfac37744b4ccea22534d7ffec14fb"
+    },
+    "BL-04": {
+      "status": "PASS",
+      "detail": "Original broken fixture rejected with preserved stderr: 4848bf0869e44915abba6d14ccaa16aa"
+    },
+    "BL-05": {
+      "status": "PASS",
+      "detail": "Three distinct trial/container/artifact IDs, identical fixture hash: 6cceff99ef404c9ea5c617a49447d3af"
+    },
+    "BL-06": {
+      "status": "PASS",
+      "detail": "All 40 independent task-specific container verifiers pass: c192123936ae42789615463c11e23da0"
+    },
+    "BL-07": {
+      "status": "PASS",
+      "detail": "Nonterminating command stopped; TIMEOUT persisted: 23b87173dc40425287f75b51f73deaaf"
+    },
+    "BL-08": {
+      "status": "PASS",
+      "detail": "Real exit 7 recorded; runner recovers and verifier passes: 2b1336ce97a945ac831869e5617df8ef"
+    },
+    "BL-09": {
+      "status": "PASS",
+      "detail": "Active process terminates and cleanup succeeds: a0dbfb8cc3f14822a27e45e46312a6fa"
+    },
+    "BL-10": {
+      "status": "PASS",
+      "detail": "Actual agent container has no host /Users, /root/.ssh, or provider credential: 8c7c214769f74b6788def937ef298cf4"
+    },
+    "BL-11": {
+      "status": "PASS",
+      "detail": "Actual agent container cannot access /verifier/check.py: 8c7c214769f74b6788def937ef298cf4"
+    },
+    "BL-12": {
+      "status": "PASS",
+      "detail": "Resumed run keeps completed trial identities; all six slots persisted: cc939040dd214c97a3d38becf37eeb7b"
+    },
+    "BL-13": {
+      "status": "PASS",
+      "detail": "JSON reopened: 56 rows equal SQLite trial documents, all required fields present."
+    },
+    "BL-14": {
+      "status": "PASS",
+      "detail": "CSV rows, typed values, null token fields, and measurement sources match SQLite."
+    },
+    "BL-15": {
+      "status": "PASS",
+      "detail": "Independent calculations match CLI completion/time/timeout/tool/cost aggregates including failed and timed-out attempts."
+    },
+    "BL-18": {
+      "status": "PASS",
+      "detail": "Complete 40-task clean suite passed; comparison and report generated."
+    },
+    "BL-19": {
+      "status": "BLOCKED_EXTERNAL",
+      "detail": "Live model integration unverified. No authorized OpenRouter credential available."
+    },
+    "BL-20": {
+      "status": "BLOCKED_EXTERNAL",
+      "detail": "Live model integration unverified. No authorized OpenRouter credential available."
+    },
+    "BL-21": {
+      "status": "BLOCKED_EXTERNAL",
+      "detail": "Live model integration unverified. No authorized OpenRouter credential available."
+    },
+    "BL-22": {
+      "status": "BLOCKED_EXTERNAL",
+      "detail": "Live model integration unverified. No authorized OpenRouter credential available."
+    },
+    "cleanup": {
+      "status": "PASS",
+      "detail": "No containers or volumes remain for any persisted acceptance trial"
+    }
+  }
+}

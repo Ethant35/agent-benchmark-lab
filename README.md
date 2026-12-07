@@ -51,6 +51,12 @@ podman info
 
 The app checks the runtime and reports if its task image is missing. Pull it with the command shown by `abl check`, then run the check again. It never runs task code directly on the Mac. If Podman does not respond, run `podman machine list`, `podman machine inspect abl-benchmark`, and `podman info`, when it has no other active work, restart the dedicated machine with `podman machine stop abl-benchmark` followed by `podman machine start abl-benchmark`. Do not run prune or delete commands to troubleshoot; they can remove containers, images, or volumes used by other work.
 
+Docker is also supported when its engine remaps container users (`userns-remap`)
+or runs rootless; the check refuses other Docker engines. The qualified setup uses
+Colima. Follow [Docker runtime](docs/DOCKER.md), then use `abl check --runtime docker`
+and `runtime: docker` in a configuration. Docker matches the Podman isolation flags,
+with one documented difference: Docker's daemon runs as root inside its VM.
+
 ## Get a first result without model charges
 
 Create a new, empty directory for this app's results. It is separate from the project source and contains its local database, traces, and task artifacts.

@@ -71,7 +71,7 @@ See CONSTRAINTS.md and evidence/readiness/live-integration/.
 
 | Gate | Current evidence | Status / limit |
 |---|---|---|
-| Support/security | docs/OPERATIONS.md, SECURITY.md, security/differential reviews and ADR-001 | Local macOS Apple Silicon/Python 3.12/Podman only; Docker unqualified |
+| Support/security | docs/OPERATIONS.md, SECURITY.md, security/differential reviews and ADR-001 | Local macOS Apple Silicon/Python 3.12; rootless Podman, or Docker with userns-remap (docs/DOCKER.md) |
 | Twelve contracts | Current CLI suite: all 12 references PASS; all 12 unsolved controls FAIL; property/contract tests | PASS; four contracts versioned, old scores not rescored |
 | Resource isolation | resource-results.json: 14 expected outcomes; workspace-results.json: 128 MiB / 16,384 inode exhaustion and independent verifier | PASS on Podman; runtime/kernel escape immunity not claimed |
 | Provider/cost | Actual streaming PASS, nonstreaming PASS, zero-tool FAIL as expected; all 11 charges and persisted usage reconcile to $0.001403188 | PASS on separately versioned 120-second integration contract; three original 30-second timeouts retained |
