@@ -19,6 +19,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--root', required=True, type=Path)
 parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument('--cli', type=Path, default=Path('.venv/bin/abl'))
+parser.add_argument('--runtime', default='auto', choices=['auto','podman','docker'])
 parser.add_argument('--observe', action='store_true', help='Record old behavior without requiring repaired contracts')
 a = parser.parse_args()
 a.root = a.root.resolve(); a.source = a.source.resolve(); a.cli = a.cli.resolve()
@@ -47,7 +48,7 @@ def run(name, code, expected, attempts=1):
                     try: sizes.append(f.stat().st_size)
                     except FileNotFoundError: pass
         monitor=threading.Thread(target=observe_sizes,daemon=True); monitor.start()
-        start=time.monotonic(); p=cli(['run','--root',str(root),'--task','bugfix-rounding'])
+        start=time.monotonic(); p=cli(['run','--root',str(root),'--task','bugfix-rounding','--runtime',a.runtime])
         stop.set(); monitor.join()
         db=sqlite3.connect(root/'results.sqlite3')
         t=json.loads(db.execute('select data from trials').fetchone()[0]); db.close()
@@ -103,7 +104,7 @@ run('normal-streams',"import os,threading\na=threading.Thread(target=lambda: os.
 if not a.observe:
     # Fault injection preserves real cp bytes; it only paces the transport.
     # All other runtime commands exec the real engine without substitution.
-    real_engine=shutil.which('podman') or shutil.which('docker')
+    real_engine=shutil.which(a.runtime) if a.runtime!='auto' else (shutil.which('podman') or shutil.which('docker'))
     shim_dir=a.root/'paced-runtime'; shim_dir.mkdir()
     shim=shim_dir/Path(real_engine).name
     shim.write_text('#!/usr/bin/env python3\n'+"import os,sys,subprocess,time\nREAL="+repr(real_engine)+"\n"
@@ -117,7 +118,7 @@ if not a.observe:
     reference.write_text(json.dumps([{'tool':'shell','arguments':{'command':'python -c '+shlex.quote(code)}},*original]))
     for mode in ('timeout','cancel','sigterm','sigkill-resume'):
         root=a.root/('snapshot-'+mode); root.mkdir()
-        cfg=root/'config.json'; cfg.write_text(json.dumps({'tasks':['bugfix-rounding'],'runtime_seconds':5 if mode=='timeout' else 30}))
+        cfg=root/'config.json'; cfg.write_text(json.dumps({'tasks':['bugfix-rounding'],'runtime':a.runtime,'runtime_seconds':5 if mode=='timeout' else 30}))
         with (root/'cli.log').open('w') as log:
             p=subprocess.Popen([str(a.cli),'run','--root',str(root),'--config',str(cfg)],env=paced_env,cwd=copy,stdout=log,stderr=log)
             deadline=time.monotonic()+15; partial=None
@@ -149,7 +150,7 @@ if not a.observe:
             'artifact_metadata':first.get('artifact'),'cleanup_errors':first['cleanup_errors'],
             'partial_removed':True,'resumed_status':trials[-1]['status'] if len(trials)>1 else None}
         results.append(record); (a.root/'results.json').write_text(json.dumps(results,indent=2)); print(json.dumps(record),flush=True)
-engine=json.loads(cli(['doctor']).stdout)['runtime']
+engine=json.loads(cli(['doctor','--runtime',a.runtime]).stdout)['runtime']
 containers=subprocess.check_output([engine,'ps','-a','--format','{{.Names}}'],text=True)
 volumes=subprocess.check_output([engine,'volume','ls','--format','{{.Name}}'],text=True)
 assert all('abl-'+r['trial_id'] not in containers and 'abl-'+r['trial_id'] not in volumes for r in results)

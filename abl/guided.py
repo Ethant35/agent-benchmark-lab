@@ -45,19 +45,20 @@ def setup_check(runtime='podman', image=IMAGE):
         good = False
     try:
         engine = runtime_name(runtime)
-    except BoundaryError:
+    except BoundaryError as error:
         typer.echo('Container engine is not ready. No task was started.')
-        if not shutil.which('podman'):
-            typer.echo('Install Podman for macOS: https://podman.io/docs/installation')
+        if 'user-namespace' in str(error):
+            for line in docker_userns_recovery():
+                typer.echo(line)
         else:
-            typer.echo('Inspect existing machines: podman machine list')
-            typer.echo('Start your existing machine: podman machine start NAME')
-            typer.echo('If none exists: podman machine init --cpus 2 --memory 2048 --disk-size 12 abl-benchmark')
-            typer.echo('Then: podman machine start abl-benchmark')
-            typer.echo('If startup fails, inspect podman machine inspect NAME. Keep its data; do not reset or remove it.')
+            for name in (['podman', 'docker'] if runtime == 'auto' else [runtime]):
+                for line in engine_recovery(name):
+                    typer.echo(line)
         typer.echo('After setup, run abl check again.')
         return False
     typer.echo(f'Container engine ready: {engine}')
+    if engine == 'docker':
+        typer.echo('Docker user-namespace remapping: enabled. Container root maps to an unprivileged VM user.')
     try:
         result = subprocess.run([engine, 'image', 'inspect', image, '--format', '{{.Id}}'],
                                 capture_output=True, text=True, timeout=15)
@@ -66,9 +67,46 @@ def setup_check(runtime='podman', image=IMAGE):
         return False
     if result.returncode or not result.stdout.strip():
         typer.echo('Required image is missing. Download it once: '+shlex.join([engine, 'pull', image]))
+        if engine == 'docker':
+            typer.echo('If the pull reports that docker-credential-desktop is missing, your Docker config still names a '
+                       'removed Docker Desktop helper. A public image needs no credentials; pull with an empty config:')
+            typer.echo('  DOCKER_HOST="$(docker context inspect --format \'{{.Endpoints.docker.Host}}\')" '
+                       'DOCKER_CONFIG="$(mktemp -d)" '+shlex.join(['docker', 'pull', image]))
         return False
     typer.echo('Task image ready. Candidate tasks run without network or host credentials.')
     return good
+
+
+def engine_recovery(name):
+    """Readable, non-destructive setup steps. Nothing here is run automatically."""
+    if name == 'podman':
+        if not shutil.which('podman'):
+            return ['Install Podman for macOS: https://podman.io/docs/installation']
+        return ['Inspect existing machines: podman machine list',
+                'Start your existing machine: podman machine start NAME',
+                'If none exists: podman machine init --cpus 2 --memory 2048 --disk-size 12 abl-benchmark',
+                'Then: podman machine start abl-benchmark',
+                'If startup fails, inspect podman machine inspect NAME. Keep its data; do not reset or remove it.']
+    if not shutil.which('docker'):
+        return ['Install the Docker CLI and an engine: Docker Desktop (https://docs.docker.com/desktop/), '
+                'or Colima: brew install docker colima']
+    return ['Inspect engines: docker context ls (and colima list, if you use Colima)',
+            'Start Docker Desktop, or start your Colima profile: colima start -p NAME',
+            'If none exists: colima start -p abl-docker --cpu 2 --memory 2 --disk 12 --runtime docker',
+            'If startup fails, inspect colima status -p NAME or Docker Desktop diagnostics. Keep its data; do not reset or delete it.']
+
+
+def docker_userns_recovery():
+    """Steps to give Docker the same container-root isolation as rootless Podman."""
+    return ['Docker is running, but without user-namespace remapping, so container root would be root in the VM.',
+            'Benchmark Lab requires remapping (or rootless Docker) for the same isolation as rootless Podman.',
+            'Colima: run colima stop -p NAME, then edit ~/.colima/NAME/colima.yaml so it contains:',
+            '  docker:',
+            '    userns-remap: default',
+            '    features:',
+            '      containerd-snapshotter: false',
+            'Then: colima start -p NAME, and pull the image again (remapped engines keep separate image storage).',
+            'Docker Desktop was not qualified; it qualifies only if abl check reports remapping enabled. See docs/DOCKER.md.']
 
 
 def read_config(path):
