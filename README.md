@@ -129,7 +129,8 @@ keeps finished slots, re-runs free interrupted slots, and holds any attempt that
 may have been charged. Only `--retry-charged` re-runs those. The dashboard
 shows per-member and per-task results, and compares pass rates only on tasks
 where every member has verified attempts with the same task, fixture, image and
-runner identity. See [Batch runs](docs/BATCH_RUNS.md).
+runner identity. `abl batch report BATCH_ID report.html` writes the same comparison
+offline as HTML, Markdown (`.md`) or CSV. See [Batch runs](docs/BATCH_RUNS.md).
 
 ## Existing JSON and benchmark workflows
 

@@ -198,10 +198,11 @@ def test_changed_identity_is_not_comparable(tmp_path, fake):
     assert group['comparable_tasks'] == ['bugfix-rounding', 'feature-slugify']
     assert (group['results'][1]['passes'], group['results'][1]['attempts'],
             group['results'][1]['unverified_attempts_excluded']) == (1, 2, 1)
-    # An attempt that disagrees with its saved manifest image is excluded, not pooled.
+    # A complete identity that disagrees with the saved manifest fails parity for the task.
     store.save(dict(good, id=uuid.uuid4().hex, status='PASS', image_id='image-2'))
-    row = batch_summary(store, bid)['comparison_groups'][0]['results'][1]
-    assert (row['passes'], row['attempts'], row['unverified_attempts_excluded']) == (1, 2, 2)
+    group = batch_summary(store, bid)['comparison_groups'][0]
+    assert group['comparable_tasks'] == ['feature-slugify']
+    assert 'contradicts' in group['excluded_tasks']['bugfix-rounding']
 
 
 def trial_fixture(store, bid):

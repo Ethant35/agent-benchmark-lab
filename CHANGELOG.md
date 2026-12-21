@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add `abl batch report`: offline Markdown, CSV and self-contained HTML
+  comparison reports. Tasks that fail the task, fixture, image or runner check get
+  no comparison result. An attempt that contradicts its saved run now excludes the
+  whole task; before, only that attempt was dropped. The cost of a run with an
+  unfinished model attempt is now unknown; before, it was the finished subtotal.
 - Qualify Docker with user-namespace remapping (Colima). Fix a Docker-only
   workspace mode that blocked creating files. The runtime check refuses Docker
   engines without remapping; `abl check` gives Docker recovery steps. Add

@@ -72,10 +72,30 @@ Pass rates are compared only within a runner type; reference controls never
 pool with model runs. A task is comparable when every member in the group has at
 least one terminal attempt whose saved run, configuration and manifest verify
 its identity, and all members share one task, fixture, image and runner identity.
-Unverifiable attempts are excluded and counted. Costs are marked comparable only
+An attempt with an incomplete saved identity is excluded and counted. An attempt
+whose complete identity contradicts its saved run excludes the whole task. Costs are marked comparable only
 when every member's cost is known and the cost sources match. All attempts on a
 comparable task count, including interrupted ones; latest-only selection is not
 used.
+
+## Comparison report
+
+    abl batch report BATCH_ID report.md
+    abl batch report BATCH_ID report.csv
+    abl batch report BATCH_ID report.html --require-parity
+
+The report reads only the saved store. It needs no container runtime, provider or
+network. The HTML file has no scripts and loads nothing. Files are owner-only, and
+an existing file is replaced only with `--force`. The same store gives the same bytes.
+
+- A task that fails the task, fixture, image or runner check has no comparison
+  result. The report lists it with the reason.
+- An unknown cost prints as `unknown`, never as zero or blank. This includes a model
+  attempt that is not finished. A slot with no attempt prints as `no_attempts`.
+- CSV has one row for each member and task, with full identity values and a
+  `comparison` column: `compared`, `excluded` or `no_peer`.
+- `--require-parity` still writes the report, then exits 3 if a task was excluded,
+  if the batch is not finished, or if no two members share a runner type.
 
 These are observational attempts. Small samples do not establish a causal
 difference, and provider routing and harness version are not matched.
