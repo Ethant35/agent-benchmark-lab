@@ -74,7 +74,7 @@ least one terminal attempt whose saved run, configuration and manifest verify
 its identity, and all members share one task, fixture, image and runner identity.
 An attempt with an incomplete saved identity is excluded and counted. An attempt
 whose complete identity contradicts its saved run excludes the whole task. Costs are marked comparable only
-when every member's cost is known and the cost sources match. All attempts on a
+when every member's cost is known, no cost is an estimate, and the cost sources match. All attempts on a
 comparable task count, including interrupted ones; latest-only selection is not
 used.
 
@@ -91,7 +91,8 @@ an existing file is replaced only with `--force`. The same store gives the same 
 - A task that fails the task, fixture, image or runner check has no comparison
   result. The report lists it with the reason.
 - An unknown cost prints as `unknown`, never as zero or blank. This includes a model
-  attempt that is not finished. A slot with no attempt prints as `no_attempts`.
+  attempt that is not finished. A slot with no attempt prints as `no_attempts`. A total
+  that uses request reserves, because the provider sent no cost, is marked as an estimate.
 - CSV has one row for each member and task, with full identity values and a
   `comparison` column: `compared`, `excluded` or `no_peer`.
 - `--require-parity` still writes the report, then exits 3 if a task was excluded,

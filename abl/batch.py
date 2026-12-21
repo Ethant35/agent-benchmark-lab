@@ -392,6 +392,7 @@ def batch_summary(store, bid):
                          'cost_usd': sum(costs) if costs and all(c is not None for c in costs) else None,
                          'cost_sources': dict(sum((Counter(c['verified_cost_sources']) for c in cells), Counter()))})
         costs_comparable = (len(rows) > 1 and all(r['cost_usd'] is not None for r in rows)
+                            and not any(s.startswith('estimated') for r in rows for s in r['cost_sources'])
                             and len({json.dumps(sorted(r['cost_sources'])) for r in rows}) == 1)
         groups.append({'runner': runner, 'members': [m['label'] for m in group],
                        'comparable_tasks': comparable, 'excluded_tasks': excluded,
