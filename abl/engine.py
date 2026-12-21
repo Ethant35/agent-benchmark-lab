@@ -134,7 +134,9 @@ print('ISOLATION_DENIED')
             self.t['cost_usd']=sum(costs); self.t['cost_source']='provider.usage.cost'
         else:
             # Estimates are explicit and conservative; include every request.
-            self.t['cost_usd']=sum(r['request_reserve_usd'] for r in self.requests)
+            # Reported costs count exactly; only a request without one counts at its reserve.
+            self.t['cost_usd']=sum(v if isinstance(v,(float,int)) and v>=0 else r['request_reserve_usd']
+                                   for r,v in zip(self.requests,costs))
             self.t['cost_source']='estimated request reserves; byte upper bound and configured prices'
         self.t['sources']['cost_usd']=self.t['cost_source']
         self.t['api_seconds']=sum(r['api_seconds'] for r in self.requests)

@@ -172,7 +172,8 @@ def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name
         if saved and 'task_set' not in saved['spec']:
             raise ValueError('This batch predates task sets and cannot resume; start a new batch')
         first = store.manifest(saved['members'][0]['run_id']) if saved and saved['members'] else None
-        task_set, tasks = tasks_for_manifest((first or {}).get('task_set'))
+        # No member run means that creation stopped early and nothing ran yet.
+        task_set, tasks = (tasks_for_manifest(first.get('task_set')) if first else select_task_set(spec.task_set))
     else:
         task_set, tasks = select_task_set(spec.task_set)
     runtime = runtime_name(spec.runtime)
@@ -193,23 +194,38 @@ def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name
             return (lambda event: observer(event | {'label': label})) if observer else None
         sessions = [RunSession(store, c, runtime, tasks, labelled(m.label), budget_guard=guard, task_set=task_set)
                     for c, m in zip(configs, spec.members)]
+        notes = {'stopped_members': {}, 'held_slots': 0}
         if resume:
             saved = store.batch(bid)
             if not saved:
                 raise ValueError('Batch not found')
             if BatchSpec.model_validate(saved['spec']).model_dump() != spec.model_dump():
                 raise ValueError('Resume must use the saved batch specification')
-            for session, member in zip(sessions, saved['members']):
-                session.open(member['run_id'])
-            store.batch_state(bid, 'RUNNING', cancel=False)
+            store.batch_state(bid, cancel=False)
         else:
             store.create_batch(bid, spec.model_dump())
+            saved = store.batch(bid)
+        registered = {m['member']: m['run_id'] for m in saved['members']}
+        earlier = {rid: store.run(rid)['status'] for rid in registered.values()}
+        try:
             for index, (session, member) in enumerate(zip(sessions, spec.members)):
-                rid = session.open()
-                store.add_batch_member(bid, index, member.label, rid)
+                if index in registered:
+                    session.open(registered[index])
+                else:
+                    # New batch, or creation stopped before this member had a run.
+                    store.add_batch_member(bid, index, member.label, session.open())
+        except BaseException:
+            # Nothing ran. Put back each saved state; a dead process's RUNNING is not one.
+            _interrupt(store, bid, sessions)
+            for rid, state in earlier.items():
+                if state != 'RUNNING' and any(s.rid == rid for s in sessions):
+                    store.state(rid, state)
+            if resume and saved['status'] != 'RUNNING':
+                store.batch_state(bid, saved['status'])
+            raise
+        store.batch_state(bid, 'RUNNING')
         if observer:
             observer({'kind': 'batch_started', 'batch_id': bid})
-        notes = {'stopped_members': {}, 'held_slots': 0}
         old_handler = signal.getsignal(signal.SIGTERM)
 
         def terminate(signum, frame):
@@ -229,7 +245,6 @@ def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name
                     if latest and latest['status'] not in ('INTERRUPTED', 'CANCELLED'):
                         continue
                     if latest and may_have_been_charged(latest) and not retry_charged:
-                        notes['held_slots'] += 1
                         continue
                     if session.config.runner == 'agent':
                         task = tasks[session.schedule[slot][1]][0]
@@ -250,12 +265,11 @@ def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name
                 status = 'CANCELLED' if cancelled or store.cancelled(session.rid) else 'COMPLETED' if done else 'STOPPED'
                 store.state(session.rid, status)
             status = 'CANCELLED' if cancelled else 'STOPPED' if incomplete else 'COMPLETED'
+            notes['held_slots'] = _held_slots(sessions)
             store.batch_state(bid, status, notes=notes)
         except BaseException:
-            for session in sessions:
-                if session.rid:
-                    store.state(session.rid, 'INTERRUPTED')
-            store.batch_state(bid, 'INTERRUPTED', notes=notes)
+            notes['held_slots'] = _held_slots(sessions)
+            _interrupt(store, bid, sessions, notes)
             raise
         finally:
             signal.signal(signal.SIGTERM, old_handler)
@@ -264,6 +278,20 @@ def _run_batch_locked(store, spec, resume, retry_charged, observer, runtime_name
             session.close()
         lock.close()
     return bid
+
+
+def _held_slots(sessions):
+    """Slots whose latest attempt stopped early and may have been charged."""
+    return sum(t['status'] in ('INTERRUPTED', 'CANCELLED') and may_have_been_charged(t)
+               for session in sessions for t in session.latest().values())
+
+
+def _interrupt(store, bid, sessions, notes=None):
+    """Mark an unfinished batch and its open runs as resumable, never as running."""
+    for session in sessions:
+        if session.rid:
+            store.state(session.rid, 'INTERRUPTED')
+    store.batch_state(bid, 'INTERRUPTED', notes=notes)
 
 
 def cancel_batch(store, bid):
