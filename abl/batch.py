@@ -291,8 +291,19 @@ def _slot_state(attempts):
     return 'passed' if latest['status'] == 'PASS' else 'failed'
 
 
-def _cost_view(rows):
+IDENTITY_FIELDS = ('task_id', 'task_version', 'task_artifact_id', 'fixture_hash', 'image_id', 'runner')
+
+
+def _contradicts(trial, identity):
+    """A complete identity that disagrees with its own saved run, not merely a missing one."""
+    return identity is None and all(isinstance(trial.get(f), str) and trial[f] for f in IDENTITY_FIELDS)
+
+
+def _cost_view(rows, unfinished=()):
+    """Total is unknown while any attempt is unfinished: its charge is not settled."""
     total, known = _cost(rows)
+    if any(r.get('runner') != 'reference' for r in unfinished):
+        total = None
     return {'cost_usd': total, 'known_cost_subtotal_usd': known,
             'unknown_cost_attempts': sum(r.get('cost_usd') is None for r in rows),
             'cost_sources': dict(Counter(r.get('cost_source') or 'unavailable' for r in rows))}
@@ -316,10 +327,12 @@ def batch_summary(store, bid):
         for t in trials:
             by_slot.setdefault(t.get('slot'), []).append(t)
         cells = {}
+        open_trials = [t for t in trials if t['status'] not in TERMINAL]
         for tid in dict.fromkeys(schedule):
             slots = [s for s, x in enumerate(schedule) if x == tid]
             attempts = [t for s in slots for t in by_slot.get(s, [])]
             terminal = [t for t in attempts if t['status'] in TERMINAL]
+            unfinished = [t for t in attempts if t['status'] not in TERMINAL]
             identities = [_identity(t, run, manifest) for t in terminal]
             verified = [t for t, i in zip(terminal, identities) if i is not None]
             states = Counter(_slot_state(by_slot.get(s, [])) for s in slots)
@@ -328,12 +341,14 @@ def batch_summary(store, bid):
                           'outcomes': dict(Counter(outcome_kind(t) for t in terminal)),
                           'verified_attempts': len(verified),
                           'verified_passes': sum(t['status'] == 'PASS' for t in verified),
-                          'verified_cost_usd': _cost(verified)[0],
+                          'verified_cost_usd': _cost_view(verified, unfinished)['cost_usd'],
                           'verified_cost_sources': dict(Counter(t.get('cost_source') or 'unavailable' for t in verified)),
                           'unverified_attempts': len(terminal) - len(verified),
+                          'contradicted_attempts': sum(_contradicts(t, i) for t, i in zip(terminal, identities)),
+                          'unfinished_attempts': len(unfinished),
                           'identity': sorted({i for i in identities if i is not None}),
                           'attempt_ids': [t['id'] for t in attempts][:20],
-                          **_cost_view(terminal)}
+                          **_cost_view(terminal, unfinished)}
         terminal = [t for t in trials if t['status'] in TERMINAL]
         states = Counter(_slot_state(by_slot.get(s, [])) for s in range(len(schedule)))
         config = (run or {}).get('config', {})
@@ -343,7 +358,7 @@ def batch_summary(store, bid):
                         'config_hash': hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest(),
                         'scheduled_slots': len(schedule), 'slot_states': dict(states),
                         'attempts': len(terminal), 'passes': sum(t['status'] == 'PASS' for t in terminal),
-                        'cells': cells, **_cost_view(terminal)})
+                        'unfinished_attempts': len(open_trials), 'cells': cells, **_cost_view(terminal, open_trials)})
     groups = []
     for runner in sorted({m['runner'] for m in members if m['runner']}):
         group = [m for m in members if m['runner'] == runner]
@@ -351,15 +366,18 @@ def batch_summary(store, bid):
         for tid in task_order:
             keys = [tuple(map(tuple, m['cells'].get(tid, {}).get('identity', []))) for m in group]
             cells = [m['cells'].get(tid) for m in group]
-            # Unverified attempts are excluded, as in matched comparisons; the task
-            # stays comparable when every member has verified attempts with one
-            # shared task, fixture, image and runner identity.
-            ok = (all(c and c['verified_attempts'] for c in cells)
+            # An attempt without a complete identity (stopped during setup) is excluded
+            # and counted. An attempt whose complete identity contradicts its own saved
+            # run fails parity for the whole task. Otherwise every member needs verified
+            # attempts with one shared task, fixture, image and runner identity.
+            ok = (all(c and c['verified_attempts'] and not c['contradicted_attempts'] for c in cells)
                   and all(len(k) == 1 for k in keys) and len(set(keys)) == 1)
             if ok:
                 comparable.append(tid)
             else:
                 excluded[tid] = ('a member has no terminal attempt' if not all(c and c['attempts'] for c in cells)
+                                 else "an attempt contradicts its saved task, fixture, image or configuration"
+                                 if any(c['contradicted_attempts'] for c in cells)
                                  else 'a member has no verified attempt' if not all(c['verified_attempts'] for c in cells)
                                  else 'saved identity differs between members')
         rows = []
@@ -379,7 +397,8 @@ def batch_summary(store, bid):
                        'comparable_tasks': comparable, 'excluded_tasks': excluded,
                        'results': rows, 'costs_comparable': costs_comparable})
     all_rows = [t for m in batch['members'] for t in store.trials(run_id=m['run_id'])]
-    cost = _cost_view([t for t in all_rows if t['status'] in TERMINAL])
+    cost = _cost_view([t for t in all_rows if t['status'] in TERMINAL],
+                      [t for t in all_rows if t['status'] not in TERMINAL])
     bound = spent_bound(store, bid)
     paid = any(m['runner'] == 'agent' for m in members)
     first = store.manifest(batch['members'][0]['run_id']) if batch['members'] else None
@@ -388,5 +407,5 @@ def batch_summary(store, bid):
             'spend_cap_usd': batch['spec']['spend_cap_usd'] if paid else 0.0, 'paid': paid,
             'spend_bound_usd': bound, 'notes': batch['notes'], 'tasks': task_order,
             'members': members, 'comparison_groups': groups, **cost,
-            'basis': 'Pass rates compare members only on tasks where every member has terminal attempts with the same verified task, fixture, image and runner identity. Attempts whose saved identity cannot be verified are excluded and counted. Reference controls and model runs never pool.',
+            'basis': 'Pass rates compare members only on tasks where every member has terminal attempts with the same verified task, fixture, image and runner identity. Attempts with an incomplete saved identity are excluded and counted; an attempt that contradicts its saved run excludes the whole task. Reference controls and model runs never pool.',
             'uncertainty': 'Observational attempts. Small samples do not establish a causal difference. Unknown costs stay unknown; the spend bound counts each unsettled request at its full local reserve.'}

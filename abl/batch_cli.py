@@ -14,6 +14,7 @@ from typing import Annotated
 import typer
 
 from .batch import BatchSpec, batch_summary, cancel_batch, plan, read_spec, run_batch, spent_bound
+from .batch_report import FORMATS, SUFFIXES, money, parity_problems, render
 from .guided import Progress, command, setup_check
 from .isolation import BoundaryError
 from .models import validate_run_id
@@ -21,10 +22,6 @@ from .store import Store
 
 app = typer.Typer(no_args_is_help=True, help='Run several configurations under one shared spending cap.')
 Root = Annotated[Path, typer.Option('--root', help='Benchmark data directory')]
-
-
-def money(value):
-    return 'unknown' if value is None else f'${value:.6f}'
 
 
 def show_preview(preview, root, resume=None, spent=None):
@@ -190,6 +187,49 @@ def show(batch_id: str, root: Root = Path('.abl'), as_json: Annotated[bool, type
         typer.echo(json.dumps(summary, indent=2))
     else:
         summary_lines(summary)
+
+
+@app.command('report')
+def report(batch_id: str, output: Annotated[Path, typer.Argument(help='New file: .md, .csv or .html')],
+           root: Root = Path('.abl'),
+           format: Annotated[str | None, typer.Option('--format', help='markdown, csv or html; default follows the file name')] = None,
+           force: Annotated[bool, typer.Option('--force', help='Replace an existing file')] = False,
+           require_parity: Annotated[bool, typer.Option('--require-parity', help='Exit 3 unless every task passed the parity checks')] = False):
+    """Write an offline comparison report. No provider, container or network access."""
+    try:
+        validate_run_id(batch_id)
+        kind = format or SUFFIXES.get(output.suffix.lower())
+        if kind not in FORMATS:
+            raise ValueError('Use a .md, .csv or .html file name, or --format markdown, csv or html.')
+        if not (root / 'results.sqlite3').is_file():
+            raise ValueError('Results folder not found. Use the original --root.')
+        summary = batch_summary(Store(root), batch_id)
+        if not summary:
+            raise ValueError('Batch not found. Use abl batch list with the original --root.')
+        content = render(summary, kind).encode()
+        if output.is_symlink():
+            raise ValueError('The report file must not be a symlink.')
+        # Results can be private: owner-only, and no silent overwrite.
+        flags = os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | (os.O_TRUNC if force else os.O_EXCL)
+        try:
+            with os.fdopen(os.open(output, flags, 0o600), 'wb') as handle:
+                os.fchmod(handle.fileno(), 0o600)
+                handle.write(content)
+        except FileExistsError:
+            raise ValueError('The report file exists. Choose a new name, or use --force.') from None
+    except (ValueError, OSError) as error:
+        typer.echo('Cannot write report: ' + str(error), err=True)
+        raise typer.Exit(2) from None
+    typer.echo('Report: ' + str(output.resolve()))
+    problems = parity_problems(summary)
+    if problems:
+        typer.echo(f'Parity: {len(problems)} limit(s); affected tasks have no comparison result.')
+        for problem in problems:
+            typer.echo('  ' + problem)
+    else:
+        typer.echo('Parity: every task passed for every compared member.')
+    if problems and require_parity:
+        raise typer.Exit(3)
 
 
 @app.command('cancel')
