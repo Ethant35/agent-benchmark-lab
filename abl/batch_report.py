@@ -31,11 +31,18 @@ def money(value):
     return '<$0.000001' if 0 < value < .000001 else f'${value:.6f}'
 
 
+def estimated(sources):
+    """The provider reported no cost for a request, so the total is a local reserve."""
+    return any(source.startswith('estimated') for source in sources)
+
+
 def cost_status(row):
-    """known, unknown, or no_attempts. Only 'known' may show a total."""
+    """known, estimated, unknown or no_attempts. Only 'known' is a reported cost."""
     if not row['attempts'] and not row.get('unfinished_attempts'):
         return 'no_attempts'
-    return 'unknown' if row['cost_usd'] is None else 'known'
+    if row['cost_usd'] is None:
+        return 'unknown'
+    return 'estimated' if estimated(row['cost_sources']) else 'known'
 
 
 def cost_text(row):
@@ -44,6 +51,8 @@ def cost_text(row):
         return 'no attempts'
     if status == 'known':
         return money(row['cost_usd'])
+    if status == 'estimated':
+        return money(row['cost_usd']) + ' (estimate from request reserves; not reported by the provider)'
     subtotal = row.get('known_cost_subtotal_usd')
     return 'unknown' + (f' (known subtotal {money(subtotal)})' if subtotal is not None else '')
 
@@ -120,13 +129,13 @@ def _sections(summary):
         elif not group['comparable_tasks']:
             lines.append('No task passed the parity checks. No pass rate is reported.')
         lines.append('Costs are comparable.' if group['costs_comparable'] else
-                     'Costs are not comparable: a cost is unknown, the sources differ, or there is no second member.')
+                     'Costs are not comparable: a cost is unknown or estimated, the sources differ, or there is no second member.')
         if group['runner'] == 'reference':
             lines.append('Reference controls check the harness. They are not model scores.')
         yield ('Comparison: ' + title, lines,
                ['Member', 'Passes', 'Verified attempts', 'Pass rate', 'Unverified attempts excluded', 'Cost of compared attempts', 'Cost sources'],
                [[r['label'], str(r['passes']), str(r['attempts']), rate(r['pass_rate']),
-                 str(r['unverified_attempts_excluded']), money(r['cost_usd']) if r['attempts'] else 'no attempts',
+                 str(r['unverified_attempts_excluded']), cost_text(r),
                  ', '.join(sorted(r['cost_sources'])) or 'none'] for r in group['results']])
         if group['excluded_tasks']:
             yield ('Excluded tasks: ' + title, [], ['Task', 'Reason'],
@@ -229,7 +238,7 @@ def render_csv(summary):
                                            'contradicted_attempts', 'unfinished_attempts', 'unknown_cost_attempts')},
                    'not_started_slots': cell['slot_states'].get('not_started', 0),
                    'held_slots': cell['slot_states'].get('held_may_be_charged', 0), 'cost_status': status,
-                   'cost_usd': cell['cost_usd'] if status == 'known' else status,
+                   'cost_usd': cell['cost_usd'] if status in ('known', 'estimated') else status,
                    'known_cost_subtotal_usd': 'unknown' if cell['known_cost_subtotal_usd'] is None and status != 'no_attempts'
                    else status if status == 'no_attempts' else cell['known_cost_subtotal_usd'],
                    'cost_sources': '; '.join(sorted(cell['cost_sources']))}

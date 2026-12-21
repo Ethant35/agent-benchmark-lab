@@ -145,6 +145,17 @@ def test_not_started_is_not_a_zero_cost(tmp_path, fake):
     assert 'b stopped' in render(s, 'markdown')
 
 
+def test_estimated_cost_is_marked_and_not_compared(tmp_path, fake):
+    store, bid = Store(tmp_path), run_batch(tmp_path, spec())
+    for member in (0, 1):
+        for task in ('bugfix-rounding', 'feature-slugify'):
+            edit(store, bid, member, task, cost_source='estimated request reserves; byte upper bound and configured prices')
+    s = batch_summary(store, bid)
+    assert not s['comparison_groups'][0]['costs_comparable']
+    assert {r['cost_status'] for r in rows(render(s, 'csv'))} == {'estimated'}
+    assert 'not reported by the provider' in render(s, 'markdown')
+
+
 def test_tiny_known_cost_does_not_round_to_zero():
     assert (money(None), money(0), money(1e-9), money(.5)) == ('unknown', '$0.000000', '<$0.000001', '$0.500000')
 
