@@ -22,6 +22,12 @@ podman info
 abl check
 ```
 
+`abl check` also inspects the task bundles. It exits 2 if a bundle has an unexpected,
+changed or missing file, such as a cloud-sync copy named `contract 2.py`, because that
+file changes the task identity. It also names a Docker credential helper that is
+configured but unavailable, and a Podman machine whose disk image is missing. It never
+edits or deletes anything.
+
 If the required image is missing, use the pull command printed by `abl check` (for the standard image: `podman pull docker.io/library/python:3.12-slim`) and check again. Do not remove Podman data as a troubleshooting step. Do not run task code directly on the host if the container runtime fails. The application refuses that fallback.
 
 ## 2. Run the free reference task

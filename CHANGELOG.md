@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `abl check` and `abl doctor` now report unexpected, changed or missing files in
+  task bundles, including numbered copies such as `contract 2.py`; Docker credential
+  helpers that are configured but unavailable; and Podman machines whose disk image
+  is missing. `abl check` exits 2 when a task bundle is not clean. `abl start` and
+  `abl batch start` show the same bundle warning for the chosen tasks before consent.
+  Detection only: nothing is changed or deleted.
 - Fix batch faults found by new fault-injection tests: a batch whose creation
   stopped early can now resume with every member (before, it could read attempts
   from other runs); a failed start or resume no longer leaves a batch or run marked

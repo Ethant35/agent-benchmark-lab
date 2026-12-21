@@ -19,6 +19,7 @@ from .models import Config, select_task_set, tasks_for_manifest, validate_run_id
 from .store import Store, aggregate
 from .isolation import BoundaryError, runtime_name
 from .engine import run_suite
+from .preflight import bundle_lines, bundle_problems, credential_helpers, credential_lines, machine_lines, machines_without_disk
 
 IMAGE = 'docker.io/library/python:3.12-slim'
 
@@ -33,7 +34,19 @@ def workspace_info(root):
             'dashboard_command': command('dashboard', root)}
 
 
-def setup_check(runtime='podman', image=IMAGE):
+def host_check(image=IMAGE):
+    """Task bundle and Docker configuration findings for abl check. Read only."""
+    report = bundle_problems()
+    lines = bundle_lines(report)
+    for line in lines or [f'Task bundles: no unexpected files found (checked with {report["basis"]}).']:
+        typer.echo(line)
+    # A stale helper blocks a Docker pull, not a run, so it does not fail the check.
+    for line in credential_lines(credential_helpers(), image):
+        typer.echo(line)
+    return not lines
+
+
+def setup_check(runtime='podman', image=IMAGE, helper_note=True):
     """Inspect only. Never install, start, pull, reset or delete automatically."""
     good = True
     supported = sys.platform == 'darwin' and __import__('platform').machine() == 'arm64' and sys.version_info[:2] == (3, 12)
@@ -52,7 +65,7 @@ def setup_check(runtime='podman', image=IMAGE):
                 typer.echo(line)
         else:
             for name in (['podman', 'docker'] if runtime == 'auto' else [runtime]):
-                for line in engine_recovery(name):
+                for line in (machine_lines(machines_without_disk()) if name == 'podman' else []) + engine_recovery(name):
                     typer.echo(line)
         typer.echo('After setup, run abl check again.')
         return False
@@ -67,11 +80,9 @@ def setup_check(runtime='podman', image=IMAGE):
         return False
     if result.returncode or not result.stdout.strip():
         typer.echo('Required image is missing. Download it once: '+shlex.join([engine, 'pull', image]))
-        if engine == 'docker':
-            typer.echo('If the pull reports that docker-credential-desktop is missing, your Docker config still names a '
-                       'removed Docker Desktop helper. A public image needs no credentials; pull with an empty config:')
-            typer.echo('  DOCKER_HOST="$(docker context inspect --format \'{{.Endpoints.docker.Host}}\')" '
-                       'DOCKER_CONFIG="$(mktemp -d)" '+shlex.join(['docker', 'pull', image]))
+        if engine == 'docker' and helper_note:
+            for line in credential_lines(credential_helpers(), image):
+                typer.echo(line)
         return False
     typer.echo('Task image ready. Candidate tasks run without network or host credentials.')
     return good
@@ -176,6 +187,8 @@ def show_plan(config, root, resume=None):
         deadline = min(task.runtime_seconds, config.runtime_seconds or task.runtime_seconds)
         kind = 'integration contract' if 'integration' in task.version.lower() else 'benchmark contract'
         typer.echo(f'  {tid} v{task.version}: {deadline:g}s limit · {kind}')
+    for line in bundle_lines(bundle_problems(), chosen):
+        typer.echo(line)
     typer.echo('Configuration SHA256: '+config.fingerprint())
     if config.runner == 'agent':
         typer.echo(f'Provider: {config.provider} · Model: {config.model}')
