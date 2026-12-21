@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Fix batch faults found by new fault-injection tests: a batch whose creation
+  stopped early can now resume with every member (before, it could read attempts
+  from other runs); a failed start or resume no longer leaves a batch or run marked
+  as running; the held-slot count now includes slots of a member that the cap stopped.
+- Fix the cost estimate used when a provider omits a cost: requests with a reported
+  cost count at that cost, and only the others count at their reserve. Before, a
+  reported cost above its reserve could be lowered to the reserve.
+- Add an offline-tested adapter for the Codex Subagent Bridge (`abl/bridge.py`).
+  No command uses it yet. See docs/BRIDGE_ADAPTER.md.
 - Add `abl batch report`: offline Markdown, CSV and self-contained HTML
   comparison reports. Tasks that fail the task, fixture, image or runner check get
   no comparison result. An attempt that contradicts its saved run now excludes the
