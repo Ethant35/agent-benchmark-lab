@@ -40,9 +40,9 @@ abl check --runtime docker
 
 `colima start` makes `colima-abl-docker` the current Docker context. A remapped
 engine keeps separate image storage, so pull the image after enabling remapping.
-If the pull fails with `docker-credential-desktop` not found, the Docker config
-still names a removed Docker Desktop helper; `abl check` prints a pull command
-that uses an empty temporary config. Use `runtime: docker` in a config or batch
+`abl check` reports a credential helper that the Docker config names but this Mac
+cannot run, such as `docker-credential-desktop` after Docker Desktop was removed. It
+prints a pull command that uses an empty temporary config. It does not edit the config. Use `runtime: docker` in a config or batch
 file, or `abl run --runtime docker`.
 
 Recovery mirrors Podman: inspect with `docker context ls` and

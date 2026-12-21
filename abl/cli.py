@@ -27,14 +27,16 @@ def init(root:Root=Path('.abl')):
 @app.command()
 def doctor(runtime:str='auto'):
     import os,sys,subprocess
+    from .preflight import bundle_problems,credential_helpers,machines_without_disk
+    host={'task_bundles':bundle_problems(),'docker_credential_helpers':credential_helpers(),'podman_machines_without_disk':machines_without_disk()}
     try:
         engine=runtime_name(runtime)
         image=subprocess.run([engine,'image','inspect','docker.io/library/python:3.12-slim','--format','{{.Id}}'],capture_output=True,text=True)
         emit({'python':sys.version.split()[0],'runtime':engine,'image':image.stdout.strip() or 'missing: pull docker.io/library/python:3.12-slim',
             'openrouter_credential_present':bool(os.environ.get('OPENROUTER_API_KEY')),'dashboard_built':(Path(__file__).parent/'static/index.html').exists(),
-            'host_execution_fallback':False})
+            'host_execution_fallback':False,**host})
     except BoundaryError as e:
-        emit({'status':'BLOCKED_EXTERNAL','detail':str(e)}); raise typer.Exit(2)
+        emit({'status':'BLOCKED_EXTERNAL','detail':str(e),**host}); raise typer.Exit(2)
 
 @app.command()
 def providers():
@@ -165,9 +167,10 @@ def diagnostics(root:Root=Path('.abl')):
 @app.command()
 def check(runtime: str = 'podman'):
     """Check prerequisites with safe, readable recovery steps; make no changes."""
-    from .guided import setup_check
+    from .guided import host_check, setup_check
     if runtime not in ('auto', 'podman', 'docker'): raise typer.BadParameter('Use podman, docker, or auto')
-    if not setup_check(runtime): raise typer.Exit(2)
+    # Run both, so that one problem does not hide the other.
+    if not all([host_check(), setup_check(runtime, helper_note=False)]): raise typer.Exit(2)
 
 
 @app.command()

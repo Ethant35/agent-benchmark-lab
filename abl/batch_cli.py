@@ -18,6 +18,7 @@ from .batch_report import FORMATS, SUFFIXES, money, parity_problems, render
 from .guided import Progress, command, setup_check
 from .isolation import BoundaryError
 from .models import validate_run_id
+from .preflight import bundle_lines, bundle_problems
 from .store import Store
 
 app = typer.Typer(no_args_is_help=True, help='Run several configurations under one shared spending cap.')
@@ -34,6 +35,8 @@ def show_preview(preview, root, resume=None, spent=None):
     typer.echo(f'Tasks: {len(preview["tasks"])} · {preview["repeats"]} repeat(s) · '
                f'{len(preview["members"])} member(s) · {preview["scheduled_trials"]} scheduled trial(s)')
     typer.echo('Order: ' + preview['order'])
+    for line in bundle_lines(bundle_problems(), preview['tasks']):
+        typer.echo(line)
     for m in preview['members']:
         if m['runner'] == 'reference':
             typer.echo(f'  {m["label"]}: reference control · no provider requests · $0')

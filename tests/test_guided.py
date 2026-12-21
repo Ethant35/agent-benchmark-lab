@@ -114,7 +114,10 @@ def test_check_docker_recovery_is_actionable_and_readonly(monkeypatch):
     assert 'podman machine list' in both.output and 'docker context ls' in both.output
 
 
-def test_check_docker_image_recovery_and_userns_status(monkeypatch):
+def test_check_docker_image_recovery_and_userns_status(monkeypatch, tmp_path):
+    # Controlled Docker config: the result must not depend on this Mac's own file.
+    (tmp_path/'config.json').write_text('{"credsStore": "desktop"}')
+    monkeypatch.setenv('DOCKER_CONFIG', str(tmp_path)); monkeypatch.setenv('PATH', str(tmp_path))
     from abl import guided
     from types import SimpleNamespace
     monkeypatch.setattr(guided, 'runtime_name', lambda name: 'docker')
@@ -128,7 +131,9 @@ def test_check_docker_image_recovery_and_userns_status(monkeypatch):
     assert 'remapping: enabled' in result.output
     assert 'docker pull docker.io/library/python:3.12-slim' in result.output
     assert 'docker-credential-desktop' in result.output and 'DOCKER_CONFIG=' in result.output
-    assert all(a[:2] == ['docker', 'image'] for a in calls), 'check must only inspect'
+    reads = {'ls-files', 'rev-parse', 'status'}
+    assert all(a[:2] == ['docker', 'image'] or a[0] == 'git' and a[5] in reads for a in calls), 'check must only inspect'
+    assert result.output.count('Stale Docker credential helper') == 1
 
 
 def test_docker_without_userns_is_refused_with_steps(monkeypatch):
