@@ -1,0 +1,33 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "wordfreq.py",
+      "content": "import hashlib, json, re, sys\n\n\ndef dump(path, value):\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        handle.write(json.dumps(value) + \"\\n\")\n\n\ndef load(path):\n    with open(path, encoding=\"utf-8\") as handle:\n        return json.load(handle)\n\n\ndef main(step):\n    if step == \"tokenize\":\n        tokens = []\n        with open(\"files.txt\", encoding=\"utf-8\") as handle:\n            for name in handle.read().splitlines():\n                if name.strip():\n                    with open(name.strip(), encoding=\"utf-8\") as doc:\n                        tokens += re.findall(r\"[a-z0-9]+\", doc.read().lower())\n        dump(\"tokens.json\", tokens)\n    elif step == \"count\":\n        counts = {}\n        for token in load(\"tokens.json\"):\n            counts[token] = counts.get(token, 0) + 1\n        dump(\"counts.json\", [{\"word\": w, \"count\": c} for w, c in sorted(counts.items(), key=lambda x: (-x[1], x[0]))])\n    elif step == \"top\":\n        dump(\"top.json\", [row[\"word\"] for row in load(\"counts.json\")[:3]])\n    elif step == \"manifest\":\n        files = [\"tokens.json\", \"counts.json\", \"top.json\"]\n        dump(\"manifest.json\", {\"sha256\": {f: hashlib.sha256(open(f, \"rb\").read()).hexdigest() for f in files}, \"token_count\": len(load(\"tokens.json\"))})\n\n\nif __name__ == \"__main__\":\n    main(sys.argv[1])\n"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python wordfreq.py tokenize"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python wordfreq.py count"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python wordfreq.py top"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python wordfreq.py manifest"
+    }
+  }
+]

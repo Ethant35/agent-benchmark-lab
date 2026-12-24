@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add task set `abl-core-4`, now the default, with corrected graders for 15 tasks.
+  Refactor graders passed a CLI that skipped the required helpers if it ended with
+  `sys.exit()`. Multistep graders did not check that a step used the previous step's
+  file. Some correct solutions were rejected. `abl-core-2` and `abl-core-3` are
+  unchanged, and results never pool across sets. See docs/TASK_SETS.md.
 - `abl check` and `abl doctor` now report unexpected, changed or missing files in
   task bundles, including numbered copies such as `contract 2.py`; Docker credential
   helpers that are configured but unavailable; and Podman machines whose disk image

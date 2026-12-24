@@ -1,0 +1,6 @@
+# class roster
+Ada, 93
+Bo,79
+
+Smith, Jr.,60
+Ada,88

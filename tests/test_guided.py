@@ -218,8 +218,8 @@ def test_progress_never_echoes_tool_or_provider_payload(capsys,tmp_path):
 
 def test_validate_labels_corpus_selection_and_schedule_counts(tmp_path):
     # Keep the legacy total while making a one-task configuration unambiguous.
-    from abl.models import load_tasks
-    total = len(load_tasks())
+    from abl.models import select_task_set
+    total = len(select_task_set()[1])
     for selected, repeats, count in [(['bugfix-rounding'], 3, 1), ([], 2, total)]:
         path = tmp_path / 'counts.yaml'
         path.write_text(yaml.safe_dump({'tasks': selected, 'repeats': repeats}))

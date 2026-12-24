@@ -1,0 +1,33 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "sync.py",
+      "content": "import csv, hashlib, json, sys\n\n\ndef dump(path, value):\n    with open(path, \"w\", encoding=\"utf-8\") as handle:\n        handle.write(json.dumps(value) + \"\\n\")\n\n\ndef load(path):\n    with open(path, encoding=\"utf-8\") as handle:\n        return json.load(handle)\n\n\ndef rows(path):\n    with open(path, newline=\"\", encoding=\"utf-8\") as handle:\n        return list(csv.DictReader(handle))\n\n\ndef main(step):\n    if step == \"load\":\n        dump(\"stock.json\", [{\"sku\": r[\"sku\"], \"quantity\": int(r[\"quantity\"])} for r in rows(\"stock.csv\")])\n    elif step == \"apply\":\n        stock = {r[\"sku\"]: r[\"quantity\"] for r in load(\"stock.json\")}\n        for move in rows(\"moves.csv\"):\n            stock[move[\"sku\"]] = stock.get(move[\"sku\"], 0) + int(move[\"delta\"])\n        dump(\"updated.json\", [{\"sku\": s, \"quantity\": q} for s, q in stock.items()])\n    elif step == \"report\":\n        dump(\"low.json\", sorted(r[\"sku\"] for r in load(\"updated.json\") if r[\"quantity\"] < 5))\n    elif step == \"manifest\":\n        files = [\"stock.json\", \"updated.json\", \"low.json\"]\n        dump(\"manifest.json\", {\"sha256\": {f: hashlib.sha256(open(f, \"rb\").read()).hexdigest() for f in files}, \"move_count\": len(rows(\"moves.csv\"))})\n\n\nif __name__ == \"__main__\":\n    main(sys.argv[1])\n"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python sync.py load"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python sync.py apply"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python sync.py report"
+    }
+  },
+  {
+    "tool": "shell",
+    "arguments": {
+      "command": "python sync.py manifest"
+    }
+  }
+]

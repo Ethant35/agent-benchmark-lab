@@ -5,6 +5,9 @@ Date: 2026-10-28
 Update 2026-12-07: the 28 tasks added in task set abl-core-3 follow these rules
 from the start. See docs/TASK_SETS.md for their calibration.
 
+Update 2026-12-24: 15 tasks have corrected 3.0 versions in task set abl-core-4,
+because some 2.0 graders accepted wrong solutions. See docs/TASK_SETS.md.
+
 All twelve tasks now use version 2.0. These are new contracts and must not be
 pooled with 1.0/1.1 scores. Historical trial records, costs and reports are unchanged.
 The exact previous canonical corpus is retained in `corpus_history/2026-10-27/`;

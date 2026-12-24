@@ -2,14 +2,36 @@
 Author: Ethan
 
 A task set is a named, versioned, ordered list of task bundles in
-`corpus/tasksets/ID.yaml`. Runs and batches use the default set, `abl-core-3`,
+`corpus/tasksets/ID.yaml`. Runs and batches use the default set, `abl-core-4`,
 unless a batch names another with `task_set:`. `abl tasks sets` lists the sets and
 their identities; `abl tasks list --task-set ID` lists one set's tasks.
 
 | Set | Tasks | Notes |
 |---|---|---|
 | `abl-core-2` | 12 | The v1.3.0 corpus, frozen byte for byte (checked against the grader v2 evidence hashes). |
-| `abl-core-3` | 40 | `abl-core-2` plus 28 new tasks: bug fixing 7, feature 7, navigation 6, refactoring 7, extraction 7, multistep 6. Default. |
+| `abl-core-3` | 40 | `abl-core-2` plus 28 new tasks: bug fixing 7, feature 7, navigation 6, refactoring 7, extraction 7, multistep 6. Frozen. Some graders are wrong; see below. |
+| `abl-core-4` | 40 | `abl-core-3` with 15 corrected tasks (`-v3` in the task ID, contract version 3.0). The other 25 keep their bytes. Default. |
+
+## Why abl-core-4 exists
+
+Some 2.0 graders accepted wrong solutions, and some rejected correct ones. The old
+tasks and sets stay frozen, so do not use `abl-core-3` for new paid runs. The new
+versions correct these faults:
+
+| Tasks | Fault in 2.0 | Version 3.0 |
+|---|---|---|
+| 7 refactor | A CLI that never called the helpers passed if it ended with `sys.exit()` | Each helper call is reported when it happens, so an early exit cannot hide a missing call |
+| 6 multistep | A step could ignore the previous step's file and read the raw input again | The grader replaces an intermediate file and checks that the next step uses it. The contract says so |
+| multistep-budget, multistep-word-freq | The saved outputs were compared with input files that the agent could change | The grader uses fixed copies of the inputs |
+| feature-template | A tab and newline case rejected a solution that allowed only spaces, as the contract says | That case is removed |
+| Tasks that return an object | `defaultdict` and `Counter` results were rejected | Any `dict` subclass is accepted |
+
+`multistep-document-index-v3` now also states that `index` reads the file names from
+`docs.json`; the 2.0 contract only called the steps dependent.
+
+`tests/calibration_v4.json` declares the cases for the 15 tasks. A program that
+deliberately writes false helper reports could still pass: the check runs inside the
+candidate's process.
 
 ## Identity and comparisons
 

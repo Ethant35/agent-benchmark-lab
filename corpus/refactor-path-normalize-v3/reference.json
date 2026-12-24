@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "paths.py",
+      "content": "import json, sys\n\n\ndef split_parts(path):\n    return [part for part in path.split(\"/\") if part not in (\"\", \".\")]\n\n\ndef normalize(path):\n    absolute = path.startswith(\"/\")\n    stack = []\n    for part in split_parts(path):\n        if part == \"..\":\n            if stack and stack[-1] != \"..\":\n                stack.pop()\n            elif not absolute:\n                stack.append(\"..\")\n        else:\n            stack.append(part)\n    return \"/\" + \"/\".join(stack) if absolute else \"/\".join(stack) or \".\"\n\n\nif __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        print(json.dumps([normalize(line) for line in handle.read().splitlines()]))\n"
+    }
+  }
+]

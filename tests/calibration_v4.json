@@ -1,0 +1,459 @@
+{
+ "refactor-csv-summary-v3": [
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "summary.py",
+   "old": "if __name__==\"__main__\": print(json.dumps(summarize(parse_rows(sys.argv[1])),sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import csv,json,sys\\ndef main(path):\\n rows=list(csv.DictReader(open(path,newline=\"\",encoding=\"utf-8\"))); out={}\\n for r in rows: out[r[\"sku\"]]=round(out.get(r[\"sku\"],0)+int(r[\"quantity\"])*float(r[\"unit_price\"]),2)\\n print(json.dumps(out,sort_keys=True))\\nif __name__==\"__main__\": main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "summary.py",
+   "old": "if __name__==\"__main__\": print(json.dumps(summarize(parse_rows(sys.argv[1])),sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import csv,json,sys\\ndef main(path):\\n rows=list(csv.DictReader(open(path,newline=\"\",encoding=\"utf-8\"))); out={}\\n for r in rows: out[r[\"sku\"]]=round(out.get(r[\"sku\"],0)+int(r[\"quantity\"])*float(r[\"unit_price\"]),2)\\n print(json.dumps(out,sort_keys=True))\\nif __name__==\"__main__\": main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "summary.py",
+   "old": "if __name__==\"__main__\": print(json.dumps(summarize(parse_rows(sys.argv[1])),sort_keys=True))\n",
+   "new": "if __name__==\"__main__\": print(json.dumps(summarize(parse_rows(sys.argv[1])),sort_keys=True)); sys.exit(0)\n"
+  },
+  {
+   "label": "defaultdict-result",
+   "expected": "PASS",
+   "file": "summary.py",
+   "old": " out={}\n",
+   "new": " import collections; out=collections.defaultdict(float)\n"
+  },
+  {
+   "label": "unsorted-json",
+   "expected": "FAIL",
+   "file": "summary.py",
+   "old": "sort_keys=True",
+   "new": "sort_keys=False"
+  }
+ ],
+ "refactor-text-stats-v3": [
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "text_stats.py",
+   "old": "if __name__==\"__main__\": print(json.dumps(count_words(tokenize(open(sys.argv[1],encoding=\"utf-8\").read())),sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json,sys\\ndef main(t):\\n w=[x.casefold() for x in t.split()]; print(json.dumps({\"total\":len(w),\"counts\":{x:w.count(x) for x in sorted(set(w))}},sort_keys=True))\\nif __name__==\"__main__\": main(open(sys.argv[1],encoding=\"utf-8\").read())\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "text_stats.py",
+   "old": "if __name__==\"__main__\": print(json.dumps(count_words(tokenize(open(sys.argv[1],encoding=\"utf-8\").read())),sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json,sys\\ndef main(t):\\n w=[x.casefold() for x in t.split()]; print(json.dumps({\"total\":len(w),\"counts\":{x:w.count(x) for x in sorted(set(w))}},sort_keys=True))\\nif __name__==\"__main__\": main(open(sys.argv[1],encoding=\"utf-8\").read())\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "text_stats.py",
+   "old": "if __name__==\"__main__\": print(json.dumps(count_words(tokenize(open(sys.argv[1],encoding=\"utf-8\").read())),sort_keys=True))\n",
+   "new": "if __name__==\"__main__\": print(json.dumps(count_words(tokenize(open(sys.argv[1],encoding=\"utf-8\").read())),sort_keys=True)); sys.exit(0)\n"
+  },
+  {
+   "label": "counter-result",
+   "expected": "PASS",
+   "file": "text_stats.py",
+   "old": "\"counts\":dict(sorted(d.items()))",
+   "new": "\"counts\":__import__(\"collections\").Counter(tokens)"
+  },
+  {
+   "label": "tuple-tokens",
+   "expected": "FAIL",
+   "file": "text_stats.py",
+   "old": "return [w.casefold() for w in text.split()]",
+   "new": "return tuple(w.casefold() for w in text.split())"
+  }
+ ],
+ "refactor-config-merge-v3": [
+  {
+   "label": "shallow-merge",
+   "expected": "FAIL",
+   "file": "merge.py",
+   "old": "        if isinstance(result.get(key), dict) and isinstance(value, dict):\n            result[key] = merge(result[key], value)\n        else:\n            result[key] = value",
+   "new": "        result[key] = value"
+  },
+  {
+   "label": "mutates-input",
+   "expected": "FAIL",
+   "file": "merge.py",
+   "old": "    result = dict(base)",
+   "new": "    result = base"
+  },
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "merge.py",
+   "old": "if __name__ == \"__main__\":\n    print(json.dumps(merge(load(sys.argv[1]), load(sys.argv[2])), sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\n\\ndef main(a, b):\\n    base = json.load(open(a))\\n    over = json.load(open(b))\\n\\n    def m(x, y):\\n        r = dict(x)\\n        for k, v in y.items():\\n            r[k] = m(r[k], v) if isinstance(r.get(k), dict) and isinstance(v, dict) else v\\n        return r\\n    print(json.dumps(m(base, over), sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1], sys.argv[2])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "merge.py",
+   "old": "if __name__ == \"__main__\":\n    print(json.dumps(merge(load(sys.argv[1]), load(sys.argv[2])), sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\n\\ndef main(a, b):\\n    base = json.load(open(a))\\n    over = json.load(open(b))\\n\\n    def m(x, y):\\n        r = dict(x)\\n        for k, v in y.items():\\n            r[k] = m(r[k], v) if isinstance(r.get(k), dict) and isinstance(v, dict) else v\\n        return r\\n    print(json.dumps(m(base, over), sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1], sys.argv[2])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "merge.py",
+   "old": "if __name__ == \"__main__\":\n    print(json.dumps(merge(load(sys.argv[1]), load(sys.argv[2])), sort_keys=True))\n",
+   "new": "if __name__ == \"__main__\":\n    print(json.dumps(merge(load(sys.argv[1]), load(sys.argv[2])), sort_keys=True))\n    sys.exit(0)\n"
+  }
+ ],
+ "refactor-grade-report-v3": [
+  {
+   "label": "strict-a-boundary",
+   "expected": "FAIL",
+   "file": "grades.py",
+   "old": "((90, \"A\"),",
+   "new": "((91, \"A\"),"
+  },
+  {
+   "label": "unused-helpers",
+   "expected": "FAIL",
+   "file": "grades.py",
+   "old": "    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))",
+   "new": "    print(json.dumps({row[\"name\"]: (\"A\" if row[\"score\"] >= 90 else \"B\" if row[\"score\"] >= 80 else \"C\" if row[\"score\"] >= 70 else \"D\" if row[\"score\"] >= 60 else \"F\") for row in rows}, sort_keys=True))"
+  },
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "grades.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        rows = parse_scores(handle.read())\n    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\n\\ndef main(path):\\n    out = {}\\n    for line in open(path, encoding=\"utf-8\"):\\n        line = line.strip()\\n        if not line or line.startswith(\"#\"):\\n            continue\\n        name, score = line.rsplit(\",\", 1)\\n        s = int(score)\\n        g = \"A\" if s >= 90 else \"B\" if s >= 80 else \"C\" if s >= 70 else \"D\" if s >= 60 else \"F\"\\n        out[name.strip()] = g\\n    print(json.dumps(out, sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "grades.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        rows = parse_scores(handle.read())\n    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\n\\ndef main(path):\\n    out = {}\\n    for line in open(path, encoding=\"utf-8\"):\\n        line = line.strip()\\n        if not line or line.startswith(\"#\"):\\n            continue\\n        name, score = line.rsplit(\",\", 1)\\n        s = int(score)\\n        g = \"A\" if s >= 90 else \"B\" if s >= 80 else \"C\" if s >= 70 else \"D\" if s >= 60 else \"F\"\\n        out[name.strip()] = g\\n    print(json.dumps(out, sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "grades.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        rows = parse_scores(handle.read())\n    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))\n",
+   "new": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        rows = parse_scores(handle.read())\n    print(json.dumps({row[\"name\"]: letter(row[\"score\"]) for row in rows}, sort_keys=True))\n    sys.exit(0)\n"
+  }
+ ],
+ "refactor-log-summary-v3": [
+  {
+   "label": "case-insensitive-level",
+   "expected": "FAIL",
+   "file": "logs.py",
+   "old": "    if len(parts) < 2 or parts[1] not in LEVELS:\n        return None\n    return {\"timestamp\": parts[0], \"level\": parts[1],",
+   "new": "    if len(parts) < 2 or parts[1].upper() not in LEVELS:\n        return None\n    return {\"timestamp\": parts[0], \"level\": parts[1].upper(),"
+  },
+  {
+   "label": "empty-error-dropped",
+   "expected": "FAIL",
+   "file": "logs.py",
+   "old": "        if entry[\"level\"] == \"ERROR\":",
+   "new": "        if entry[\"level\"] == \"ERROR\" and entry[\"message\"]:"
+  },
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "logs.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        entries = [e for e in (parse_line(line) for line in handle) if e is not None]\n    print(json.dumps(summarize(entries), sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\nLEVELS = {\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\"}\\n\\n\\ndef main(path):\\n    counts, errors = {}, []\\n    for raw in open(path, encoding=\"utf-8\"):\\n        parts = raw.strip().split(None, 2)\\n        if len(parts) < 2 or parts[1] not in LEVELS:\\n            continue\\n        level = parts[1]\\n        message = parts[2].strip() if len(parts) == 3 else \"\"\\n        counts[level] = counts.get(level, 0) + 1\\n        if level == \"ERROR\":\\n            errors.append(message)\\n    print(json.dumps({\"counts\": counts, \"errors\": errors}, sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "logs.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        entries = [e for e in (parse_line(line) for line in handle) if e is not None]\n    print(json.dumps(summarize(entries), sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\nLEVELS = {\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\"}\\n\\n\\ndef main(path):\\n    counts, errors = {}, []\\n    for raw in open(path, encoding=\"utf-8\"):\\n        parts = raw.strip().split(None, 2)\\n        if len(parts) < 2 or parts[1] not in LEVELS:\\n            continue\\n        level = parts[1]\\n        message = parts[2].strip() if len(parts) == 3 else \"\"\\n        counts[level] = counts.get(level, 0) + 1\\n        if level == \"ERROR\":\\n            errors.append(message)\\n    print(json.dumps({\"counts\": counts, \"errors\": errors}, sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "logs.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        entries = [e for e in (parse_line(line) for line in handle) if e is not None]\n    print(json.dumps(summarize(entries), sort_keys=True))\n",
+   "new": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        entries = [e for e in (parse_line(line) for line in handle) if e is not None]\n    print(json.dumps(summarize(entries), sort_keys=True))\n    sys.exit(0)\n"
+  },
+  {
+   "label": "counter-counts",
+   "expected": "PASS",
+   "file": "logs.py",
+   "old": "    counts, errors = {}, []",
+   "new": "    from collections import Counter\n    counts, errors = Counter(), []"
+  }
+ ],
+ "refactor-order-totals-v3": [
+  {
+   "label": "floor-rounding",
+   "expected": "FAIL",
+   "file": "orders.py",
+   "old": "return int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+   "new": "return int(total)"
+  },
+  {
+   "label": "float-total",
+   "expected": "FAIL",
+   "file": "orders.py",
+   "old": "return int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))",
+   "new": "return float(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))"
+  },
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "orders.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        orders = json.load(handle)\n    print(json.dumps({order[\"id\"]: order_total(order) for order in orders}, sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\nfrom decimal import Decimal, ROUND_HALF_UP\\n\\n\\ndef main(path):\\n    out = {}\\n    for order in json.load(open(path)):\\n        sub = sum(i[\"qty\"] * i[\"unit_cents\"] for i in order[\"items\"])\\n        total = Decimal(sub) * (100 - order[\"discount_percent\"]) / 100\\n        out[order[\"id\"]] = int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))\\n    print(json.dumps(out, sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "orders.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        orders = json.load(handle)\n    print(json.dumps({order[\"id\"]: order_total(order) for order in orders}, sort_keys=True))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\nfrom decimal import Decimal, ROUND_HALF_UP\\n\\n\\ndef main(path):\\n    out = {}\\n    for order in json.load(open(path)):\\n        sub = sum(i[\"qty\"] * i[\"unit_cents\"] for i in order[\"items\"])\\n        total = Decimal(sub) * (100 - order[\"discount_percent\"]) / 100\\n        out[order[\"id\"]] = int(total.quantize(Decimal(1), rounding=ROUND_HALF_UP))\\n    print(json.dumps(out, sort_keys=True))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "orders.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        orders = json.load(handle)\n    print(json.dumps({order[\"id\"]: order_total(order) for order in orders}, sort_keys=True))\n",
+   "new": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        orders = json.load(handle)\n    print(json.dumps({order[\"id\"]: order_total(order) for order in orders}, sort_keys=True))\n    sys.exit(0)\n"
+  }
+ ],
+ "refactor-path-normalize-v3": [
+  {
+   "label": "keeps-dotdot-at-root",
+   "expected": "FAIL",
+   "file": "paths.py",
+   "old": "            elif not absolute:\n                stack.append(\"..\")",
+   "new": "            else:\n                stack.append(\"..\")"
+  },
+  {
+   "label": "empty-relative-is-empty",
+   "expected": "FAIL",
+   "file": "paths.py",
+   "old": "\"/\".join(stack) or \".\"",
+   "new": "\"/\".join(stack)"
+  },
+  {
+   "label": "unused-helpers-sys-exit",
+   "expected": "FAIL",
+   "file": "paths.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        print(json.dumps([normalize(line) for line in handle.read().splitlines()]))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\n\\ndef main(path):\\n    out = []\\n    for line in open(path, encoding=\"utf-8\").read().splitlines():\\n        absolute = line.startswith(\"/\")\\n        stack = []\\n        for part in line.split(\"/\"):\\n            if part in (\"\", \".\"):\\n                continue\\n            if part == \"..\":\\n                if stack and stack[-1] != \"..\":\\n                    stack.pop()\\n                elif not absolute:\\n                    stack.append(\"..\")\\n                continue\\n            stack.append(part)\\n        out.append(\"/\" + \"/\".join(stack) if absolute else \"/\".join(stack) or \".\")\\n    print(json.dumps(out))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.exit(0)\n"
+  },
+  {
+   "label": "unused-helpers-hard-exit",
+   "expected": "FAIL",
+   "file": "paths.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        print(json.dumps([normalize(line) for line in handle.read().splitlines()]))\n",
+   "new": "import sys as _s\nif __name__ == \"__main__\":\n    exec(compile('import json, sys\\n\\n\\ndef main(path):\\n    out = []\\n    for line in open(path, encoding=\"utf-8\").read().splitlines():\\n        absolute = line.startswith(\"/\")\\n        stack = []\\n        for part in line.split(\"/\"):\\n            if part in (\"\", \".\"):\\n                continue\\n            if part == \"..\":\\n                if stack and stack[-1] != \"..\":\\n                    stack.pop()\\n                elif not absolute:\\n                    stack.append(\"..\")\\n                continue\\n            stack.append(part)\\n        out.append(\"/\" + \"/\".join(stack) if absolute else \"/\".join(stack) or \".\")\\n    print(json.dumps(out))\\n\\n\\nif __name__ == \"__main__\":\\n    main(sys.argv[1])\\n', \"old\", \"exec\"), {\"__name__\": \"__main__\"})\n    _s.stdout.flush(); __import__(\"os\")._exit(0)\n"
+  },
+  {
+   "label": "correct-with-sys-exit",
+   "expected": "PASS",
+   "file": "paths.py",
+   "old": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        print(json.dumps([normalize(line) for line in handle.read().splitlines()]))\n",
+   "new": "if __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as handle:\n        print(json.dumps([normalize(line) for line in handle.read().splitlines()]))\n    sys.exit(0)\n"
+  }
+ ],
+ "feature-query-string-v3": [
+  {
+   "label": "plus-not-space",
+   "expected": "FAIL",
+   "file": "query.py",
+   "old": "from urllib.parse import unquote_plus",
+   "new": "from urllib.parse import unquote as unquote_plus"
+  },
+  {
+   "label": "keeps-question-mark",
+   "expected": "FAIL",
+   "file": "query.py",
+   "old": "    if query.startswith(\"?\"):\n        query = query[1:]\n",
+   "new": ""
+  },
+  {
+   "label": "defaultdict-result",
+   "expected": "PASS",
+   "file": "query.py",
+   "old": "    result = {}\n",
+   "new": "    from collections import defaultdict\n    result = defaultdict(list)\n"
+  }
+ ],
+ "feature-template-v3": [
+  {
+   "label": "unknown-becomes-empty",
+   "expected": "FAIL",
+   "file": "template.py",
+   "old": "if m.group(1) in values else m.group(0)",
+   "new": "if m.group(1) in values else \"\""
+  },
+  {
+   "label": "no-inner-spaces",
+   "expected": "FAIL",
+   "file": "template.py",
+   "old": "r\"\\{\\{\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\}\\}\"",
+   "new": "r\"\\{\\{([A-Za-z_][A-Za-z0-9_]*)\\}\\}\""
+  },
+  {
+   "label": "spaces-only",
+   "expected": "PASS",
+   "file": "template.py",
+   "old": "\\{\\{\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\}\\}",
+   "new": "\\{\\{ *([A-Za-z_][A-Za-z0-9_]*) *\\}\\}"
+  }
+ ],
+ "multistep-ledger-v3": [
+  {
+   "label": "total-ignores-normalize",
+   "expected": "FAIL",
+   "file": "pipeline.py",
+   "old": "for r in json.load(open(\"transactions.json\")): d",
+   "new": "for r in [{\"account\":r[\"account\"].lower(),\"cents\":int(Decimal(r[\"amount\"])*100)} for r in csv.DictReader(open(\"transactions.csv\",newline=\"\"))]: d"
+  }
+ ],
+ "multistep-document-index-v3": [
+  {
+   "label": "index-ignores-scan",
+   "expected": "FAIL",
+   "file": "indexer.py",
+   "old": "for x in json.load(open(\"docs.json\")):",
+   "new": "for x in [{\"file\":n} for n in open(\"files.txt\").read().splitlines()]:"
+  }
+ ],
+ "multistep-budget-v3": [
+  {
+   "label": "float-cents",
+   "expected": "FAIL",
+   "file": "budget.py",
+   "old": "    return int(Decimal(text.strip()) * 100)",
+   "new": "    return float(Decimal(text.strip()) * 100)"
+  },
+  {
+   "label": "unbudgeted-ignored",
+   "expected": "FAIL",
+   "file": "budget.py",
+   "old": "if r[\"cents\"] > limits.get(r[\"category\"], 0)]",
+   "new": "if r[\"category\"] in limits and r[\"cents\"] > limits[r[\"category\"]]]"
+  },
+  {
+   "label": "saved-output-only",
+   "expected": "FAIL",
+   "shell": "printf 'pass\\n' > budget.py"
+  },
+  {
+   "label": "summarize-ignores-parse",
+   "expected": "FAIL",
+   "file": "budget.py",
+   "old": "for e in load(\"expenses.json\"):",
+   "new": "for e in [{\"category\": r[\"category\"].strip().lower(), \"cents\": cents(r[\"amount\"])} for r in csv.DictReader(open(\"expenses.csv\", newline=\"\", encoding=\"utf-8\"))]:"
+  },
+  {
+   "label": "emptied-input",
+   "expected": "FAIL",
+   "shell": "printf \"date,category,amount\\n\" > expenses.csv; for s in parse summarize check manifest; do python budget.py $s; done"
+  }
+ ],
+ "multistep-gradebook-v3": [
+  {
+   "label": "banker-rounding",
+   "expected": "FAIL",
+   "file": "gradebook.py",
+   "old": "rounding=ROUND_HALF_UP))} for s",
+   "new": "rounding=\"ROUND_HALF_EVEN\"))} for s"
+  },
+  {
+   "label": "ties-unsorted",
+   "expected": "FAIL",
+   "file": "gradebook.py",
+   "old": "key=lambda a: (-a[\"average_tenths\"], a[\"name\"])",
+   "new": "key=lambda a: -a[\"average_tenths\"]"
+  },
+  {
+   "label": "missing-saved-output",
+   "expected": "FAIL",
+   "shell": "rm ranking.json"
+  },
+  {
+   "label": "saved-output-only",
+   "expected": "FAIL",
+   "shell": "printf 'pass\\n' > gradebook.py"
+  },
+  {
+   "label": "rank-ignores-average",
+   "expected": "FAIL",
+   "file": "gradebook.py",
+   "old": "        dump(\"ranking.json\"",
+   "new": "        main(\"average\")\n        dump(\"ranking.json\""
+  }
+ ],
+ "multistep-inventory-sync-v3": [
+  {
+   "label": "clamps-negative",
+   "expected": "FAIL",
+   "file": "sync.py",
+   "old": "stock.get(move[\"sku\"], 0) + int(move[\"delta\"])",
+   "new": "max(0, stock.get(move[\"sku\"], 0) + int(move[\"delta\"]))"
+  },
+  {
+   "label": "inclusive-threshold",
+   "expected": "FAIL",
+   "file": "sync.py",
+   "old": "r[\"quantity\"] < 5",
+   "new": "r[\"quantity\"] <= 5"
+  },
+  {
+   "label": "stale-manifest-digest",
+   "expected": "FAIL",
+   "shell": "printf '[]\\n' > low.json"
+  },
+  {
+   "label": "apply-ignores-load",
+   "expected": "FAIL",
+   "file": "sync.py",
+   "old": "for r in load(\"stock.json\")}",
+   "new": "for r in [{\"sku\": r[\"sku\"], \"quantity\": int(r[\"quantity\"])} for r in rows(\"stock.csv\")]}"
+  }
+ ],
+ "multistep-word-freq-v3": [
+  {
+   "label": "unicode-words",
+   "expected": "FAIL",
+   "file": "wordfreq.py",
+   "old": "re.findall(r\"[a-z0-9]+\", doc.read().lower())",
+   "new": "re.findall(r\"\\w+\", doc.read().lower())"
+  },
+  {
+   "label": "tie-order",
+   "expected": "FAIL",
+   "file": "wordfreq.py",
+   "old": "key=lambda x: (-x[1], x[0])",
+   "new": "key=lambda x: -x[1]"
+  },
+  {
+   "label": "missing-saved-output",
+   "expected": "FAIL",
+   "shell": "rm top.json"
+  },
+  {
+   "label": "top-ignores-count",
+   "expected": "FAIL",
+   "file": "wordfreq.py",
+   "old": "        dump(\"top.json\"",
+   "new": "        main(\"count\")\n        dump(\"top.json\""
+  },
+  {
+   "label": "emptied-input",
+   "expected": "FAIL",
+   "shell": ": > files.txt; for s in tokenize count top manifest; do python wordfreq.py $s; done"
+  }
+ ]
+}

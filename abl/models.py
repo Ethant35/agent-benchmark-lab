@@ -109,7 +109,7 @@ def load_tasks(root=None):
         raise ValueError('No tasks found')
     return result
 
-DEFAULT_TASK_SET = 'abl-core-3'
+DEFAULT_TASK_SET = 'abl-core-4'
 
 
 class TaskSet(Strict):
