@@ -63,5 +63,5 @@ The newly approved Semgrep scan ran all nine selected packs/repositories. It pro
 platform imports. Manual triage found no confirmed vulnerability. This is partial
 coverage: 15 third-party rule compile errors, no Pro cross-file analysis, and unavailable
 p/yaml. The runner pruned non-rule YAML and one unsupported join rule. Gitignored files
-and scan output are excluded. No findings were suppressed. See semgrep.json and
-semgrep.sarif in evidence/usability/. Prior scan output was preserved locally.
+and scan output are excluded. No findings were suppressed. See semgrep.json in
+evidence/usability/; the raw semgrep.sarif is archived, see evidence/ARCHIVE.md. Prior scan output was preserved locally.
