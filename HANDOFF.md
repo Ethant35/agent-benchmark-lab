@@ -9,7 +9,8 @@ Author: Ethan · Updated 2026-12-21
   One task schedule, one finite local cap, preview and consent, round-robin order,
   held slots for possibly charged attempts. `report` writes offline Markdown, CSV or
   HTML; tasks that fail identity checks get no comparison. See docs/BATCH_RUNS.md.
-- Task sets: default `abl-core-3` (40 tasks); `abl-core-2` freezes the twelve v1.3.0
+- Task sets: default `abl-core-4` (40 tasks, 15 with corrected graders); `abl-core-3`
+  is frozen and has known grader faults; `abl-core-2` freezes the twelve v1.3.0
   tasks. Results never pool across sets. See docs/TASK_SETS.md.
 - Runtimes: rootless Podman, and Docker with userns-remap. See docs/DOCKER.md.
 - `abl check` reports unclean task bundles, stale Docker credential helpers and
@@ -49,7 +50,7 @@ Author: Ethan · Updated 2026-12-21
 
 ## Deferred: ask Ethan first
 
-- Paid: first batch on `abl-core-3`, and the first live Bridge task. Give exact models,
+- Paid: first batch on `abl-core-4`, and the first live Bridge task. Give exact models,
   tasks and cap. No paid run since October.
 - Foreground: a manual look at the dashboard and at an HTML report.
 - Optional: Docker Desktop and rootless Docker are not tested.

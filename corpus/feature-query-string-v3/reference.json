@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "query.py",
+      "content": "import json, sys\nfrom urllib.parse import unquote_plus\n\n\ndef parse_query(query):\n    if query.startswith(\"?\"):\n        query = query[1:]\n    result = {}\n    for pair in query.split(\"&\"):\n        if not pair:\n            continue\n        key, _, value = pair.partition(\"=\")\n        result.setdefault(unquote_plus(key), []).append(unquote_plus(value))\n    return result\n\n\nif __name__ == \"__main__\":\n    print(json.dumps(parse_query(sys.argv[1])))\n"
+    }
+  }
+]

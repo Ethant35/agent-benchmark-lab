@@ -107,8 +107,9 @@ def main():
     for tid in ['extraction-contacts','extraction-invoices']:
         execute(tid,'wrong-order','FAIL',answer_change(lambda a:a.reverse()))
         execute(tid,'alternate-json-format','PASS',answer_change(lambda a:None))
-    # Task set 3 calibration: declared mutants for every new task (tests/calibration_v3.json).
-    calibration=json.loads((Path(__file__).parent/'calibration_v3.json').read_text())
+    # Declared cases for the tasks added in task sets 3 and 4 (tests/calibration_v3.json, calibration_v4.json).
+    calibration={}
+    for name in ('calibration_v3.json','calibration_v4.json'): calibration|=json.loads((Path(__file__).parent/name).read_text())
     def declared(m):
         def mutate(actions):
             if 'shell' in m:

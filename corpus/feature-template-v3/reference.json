@@ -1,0 +1,9 @@
+[
+  {
+    "tool": "write_file",
+    "arguments": {
+      "path": "template.py",
+      "content": "import json, re, sys\n\nPATTERN = re.compile(r\"\\{\\{\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*\\}\\}\")\n\n\ndef render(template, values):\n    return PATTERN.sub(lambda m: str(values[m.group(1)]) if m.group(1) in values else m.group(0), template)\n\n\nif __name__ == \"__main__\":\n    with open(sys.argv[1], encoding=\"utf-8\") as t, open(sys.argv[2], encoding=\"utf-8\") as v:\n        sys.stdout.write(render(t.read(), json.load(v)))\n"
+    }
+  }
+]

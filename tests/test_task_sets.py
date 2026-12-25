@@ -14,6 +14,9 @@ from abl.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]
 CALIBRATION = json.loads((ROOT / 'tests/calibration_v3.json').read_text())
+CALIBRATION_4 = json.loads((ROOT / 'tests/calibration_v4.json').read_text())
+# Recorded from the unchanged main branch before abl-core-4 was added.
+CORE_3_SHA256 = 'fb0242c2e927a785b88a3334fd0aff6b54fa4fc6f74b5998f111d02e90721fbb'
 
 
 def test_core_2_is_the_frozen_v130_corpus_byte_for_byte():
@@ -26,18 +29,34 @@ def test_core_2_is_the_frozen_v130_corpus_byte_for_byte():
 
 def test_core_3_is_core_2_plus_28_balanced_new_tasks():
     sets = load_task_sets()
-    assert DEFAULT_TASK_SET == 'abl-core-3' and set(sets) == {'abl-core-2', 'abl-core-3'}
-    identity, tasks = select_task_set()
-    assert identity['id'] == 'abl-core-3' and identity['tasks'] == 40 == len(tasks)
+    identity, tasks = select_task_set('abl-core-3')
+    assert identity['sha256'] == CORE_3_SHA256 and identity['tasks'] == 40 == len(tasks)
     assert set(sets['abl-core-2'].tasks) < set(tasks)
     counts = Counter(task.category for task, folder in tasks.values())
     assert len(counts) == 6 and min(counts.values()) >= 6
-    assert set(load_tasks()) == set(tasks)
+
+
+def test_core_4_replaces_only_the_corrected_tasks():
+    sets = load_task_sets()
+    assert DEFAULT_TASK_SET == 'abl-core-4' and set(sets) == {'abl-core-2', 'abl-core-3', 'abl-core-4'}
+    identity, tasks = select_task_set()
+    assert identity['id'] == 'abl-core-4' and identity['tasks'] == 40 == len(tasks)
+    corrected = {t for t in tasks if t.endswith('-v3')}
+    assert [t.removesuffix('-v3') for t in tasks] == sets['abl-core-3'].tasks
+    assert len(corrected) == 15 and set(CALIBRATION_4) == corrected
+    assert set(load_tasks()) == set(tasks) | set(sets['abl-core-3'].tasks)
+    assert len({(tasks[t][1] / 'verifier/support.py').read_bytes() for t in corrected}) == 1
+    for tid in corrected:
+        task, folder = tasks[tid]
+        old, old_folder = load_tasks()[tid.removesuffix('-v3')]
+        assert (task.version, old.version, task.category) == ('3.0', '2.0', old.category)
+        assert tree_hash(folder / 'fixture') == tree_hash(old_folder / 'fixture')
+        assert any(m['expected'] == 'FAIL' for m in CALIBRATION_4[tid]), tid
 
 
 def test_every_new_task_is_complete_and_calibrated():
     _, old = select_task_set('abl-core-2')
-    _, tasks = select_task_set()
+    _, tasks = select_task_set('abl-core-3')
     new = sorted(set(tasks) - set(old))
     assert len(new) == 28 and set(CALIBRATION) == set(new)
     support = {(tasks[t][1] / 'verifier/support.py').read_bytes() for t in new}
@@ -67,7 +86,7 @@ def test_unknown_set_and_legacy_manifest_resolution():
     with pytest.raises(ValueError, match='Unknown task set'):
         select_task_set('nope')
     identity, tasks = tasks_for_manifest(None)
-    assert identity is None and len(tasks) == 40
+    assert identity is None and tasks == load_tasks()
     identity, tasks = tasks_for_manifest({'id': 'abl-core-2'})
     assert identity['id'] == 'abl-core-2' and len(tasks) == 12
 

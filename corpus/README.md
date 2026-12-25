@@ -2,9 +2,11 @@
 Author: Ethan
 
 Tasks are grouped into versioned task sets in `tasksets/`. The default set is
-`abl-core-3` (40 tasks). `abl-core-2` freezes the twelve tasks shipped in v1.3.0
+`abl-core-4` (40 tasks). It is `abl-core-3` with 15 corrected tasks, whose IDs end
+in `-v3` and whose contract version is 3.0. `abl-core-3` stays frozen but has known
+grader faults; do not use it for new paid runs. `abl-core-2` freezes the twelve tasks shipped in v1.3.0
 byte for byte. Each task.yaml is the authoritative contract; all tasks follow the
-grader v2 rules in docs/GRADER_V2.md and use contract version 2.0. Results from
+grader v2 rules in docs/GRADER_V2.md; the uncorrected tasks use contract version 2.0. Results from
 different task sets never pool. See docs/TASK_SETS.md in the source tree.
 
 Each task bundle has a versioned YAML contract, a fresh fixture tree, deterministic

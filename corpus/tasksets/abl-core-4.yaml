@@ -1,0 +1,46 @@
+# Author: Ethan. abl-core-3 with 15 corrected tasks (version 3.0); the other 25 keep their bytes.
+schema_version: 1
+id: abl-core-4
+version: '4'
+description: Forty tasks across six categories, with corrected refactor, multistep, template and query graders.
+tasks:
+- bugfix-interval-merge
+- bugfix-rounding
+- bugfix-binary-search
+- bugfix-csv-line
+- bugfix-days-between
+- bugfix-roman
+- bugfix-word-wrap
+- feature-order-filter
+- feature-slugify
+- feature-duration
+- feature-inventory-report
+- feature-query-string-v3
+- feature-run-length
+- feature-template-v3
+- navigation-config
+- navigation-routes
+- navigation-cli-commands
+- navigation-env-vars
+- navigation-error-codes
+- navigation-imports
+- refactor-csv-summary-v3
+- refactor-text-stats-v3
+- refactor-config-merge-v3
+- refactor-grade-report-v3
+- refactor-log-summary-v3
+- refactor-order-totals-v3
+- refactor-path-normalize-v3
+- extraction-contacts
+- extraction-invoices
+- extraction-addresses
+- extraction-citations
+- extraction-events
+- extraction-log-errors
+- extraction-receipt
+- multistep-document-index-v3
+- multistep-ledger-v3
+- multistep-budget-v3
+- multistep-gradebook-v3
+- multistep-inventory-sync-v3
+- multistep-word-freq-v3
