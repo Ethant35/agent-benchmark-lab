@@ -17,6 +17,7 @@ from typer.testing import CliRunner
 import abl.batch as batch
 import abl.engine as engine
 import abl.isolation as isolation
+import abl.models as models
 from abl.batch import BatchSpec, batch_summary, cancel_batch, run_batch, spent_bound
 from abl.cli import app
 from abl.providers import BudgetExceeded, ProviderError, request_body, request_reserve
@@ -131,8 +132,12 @@ class Lab:
 
 @pytest.fixture(scope='module', autouse=True)
 def replaced():
+    # Each batch parses every task.yaml again. No test here edits the corpus, so parse it once.
+    # Task identity stays real: tree_hash() still reads the files for every batch.
+    load, parsed = models.load_tasks, models.load_tasks()
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv('ABL_TEST_KEY', 'controlled')
+        patch.setattr(models, 'load_tasks', lambda root=None: load(root) if root else dict(parsed))
         patch.setattr(engine, 'Sandbox', FakeBox)
         patch.setattr(engine, 'image_identity', lambda runtime, image: 'image-1')
         patch.setattr(isolation, 'runtime_name', lambda name: 'podman')
