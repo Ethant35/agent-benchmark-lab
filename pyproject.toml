@@ -18,6 +18,10 @@ abl = "abl.cli:app"
 [dependency-groups]
 dev = ["pytest==9.1.1", "hypothesis==6.170.6"]
 
+[tool.pytest.ini_options]
+# Sync tools leave copies such as "test_batch 2.py"; pytest would run them as extra tests.
+addopts = ["--ignore-glob=* [0-9].py"]
+
 [tool.hatch.build]
 artifacts = ["abl/static/**"]
 
